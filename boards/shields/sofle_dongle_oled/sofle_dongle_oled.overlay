@@ -42,8 +42,7 @@
         inversion-on;
         prechargep = <0x22>;
 
-        // Match the Cornix dongle OLED orientation.
-        segment-remap;
-        com-invdir;
+        // Keep the Cornix dongle OLED rotated 180 degrees.
+        // Do not enable segment-remap or com-invdir here.
     };
 };
