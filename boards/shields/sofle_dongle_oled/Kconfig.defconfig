@@ -1,0 +1,6 @@
+if SHIELD_SOFLE_DONGLE_OLED
+if ZMK_DISPLAY
+config I2C
+    default y
+endif
+endif
