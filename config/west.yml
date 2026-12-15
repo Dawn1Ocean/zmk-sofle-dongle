@@ -4,37 +4,63 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: cormoran
       url-base: https://github.com/cormoran
-    - name: gpeye
-      url-base: https://github.com/GPeye
-    - name: tokyo2006
-      url-base: https://github.com/tokyo2006
+    - name: hitsmaxft
+      url-base: https://github.com/hitsmaxft
     - name: englmaxi
       url-base: https://github.com/englmaxi
+    - name: urob
+      url-base: https://github.com/urob
+
   projects:
-    - name: mario-peripheral-animation
-      remote: gpeye
-      revision: main
+    # Zephyr 4.1-based Cormoran branch keeps the custom Studio RPC API
+    # required by the existing DYA modules.
     - name: zmk
       remote: cormoran
-      revision: v0.3-branch+dya
-      import: app/west.yml
-    - name: zmk-behavior-runtime-sensor-rotate
-      remote: cormoran
-      revision: main
-    - name: zmk-module-ble-management
-      remote: cormoran
-      revision: zmk-v0.3.0.0
-    - name: zmk-module-battery-history
-      remote: cormoran
-      revision: main
-    - name: zmk-module-settings-rpc
-      remote: cormoran
-      revision: main
-    - name: zmk-module-runtime-input-processor
-      remote: cormoran
-      revision: zmk-v0.3.0.0
+      revision: e5c9b6915b56801193e359dd9bad4a167ce0d1b8
+      import:
+        file: app/west.yml
+
+    # Cornix board definitions and shield overlays, pinned to v3.0.0.
+    - name: zmk-keyboard-cornix
+      remote: hitsmaxft
+      revision: v3.0.0
+      clone-depth: 1
+
+    - name: zmk-helpers
+      remote: urob
+      revision: bc114546392b4615ac90a99140eaf21dde31209d
+      clone-depth: 1
+
     - name: zmk-dongle-display
       remote: englmaxi
-      revision: v0.3
+      revision: 2bb333f87136d33e94a49d86236ed9ec254a8060
+      clone-depth: 1
+
+    # DYA Studio extensions and runtime behaviors retained from the Sofle setup.
+    - name: zmk-module-ble-management
+      remote: cormoran
+      revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4
+      clone-depth: 1
+
+    - name: zmk-module-battery-history
+      remote: cormoran
+      revision: 307755dd2ad4d320e14de162e8e5ef018f29d929
+      clone-depth: 1
+
+    - name: zmk-module-settings-rpc
+      remote: cormoran
+      revision: 78f86df9e6c5edaf57bef3ccbd7f360cfdf49291
+      clone-depth: 1
+
+    - name: zmk-module-runtime-input-processor
+      remote: cormoran
+      revision: 43618985f8c9d5457cc333b7ca0733f2d361911e
+      clone-depth: 1
+
+    - name: zmk-behavior-runtime-sensor-rotate
+      remote: cormoran
+      revision: 8b1125ed676c1f5e14145d217984f33d0ebdcef4
+      clone-depth: 1
+
   self:
     path: config
