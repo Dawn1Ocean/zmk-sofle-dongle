@@ -534,10 +534,8 @@ rect.held, rect.combo.held {
 <g transform="translate(286, 236) rotate(11.93)" class="key keypos-42">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
 <rect rx="4" ry="4" x="-20" y="-24" width="40" height="40" class="key"/>
-<a href="#Nav--Mouse">
-<text x="0" y="-4" class="key tap layer-activator">
-<tspan x="0" dy="-1.2em">Nav</tspan><tspan x="0" dy="1.2em">/</tspan><tspan x="0" dy="1.2em">Mouse</tspan>
-</text>
+<a href="#Nav">
+<text x="0" y="-4" class="key tap layer-activator">Nav</text>
 </a></g>
 <g transform="translate(345, 257) rotate(23.0)" class="key enter keypos-43">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key enter side"/>
@@ -552,10 +550,8 @@ rect.held, rect.combo.held {
 <g transform="translate(526, 236) rotate(-11.93)" class="key keypos-45">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
 <rect rx="4" ry="4" x="-20" y="-24" width="40" height="40" class="key"/>
-<a href="#System--BT">
-<text x="0" y="-4" class="key tap layer-activator">
-<tspan x="0" dy="-1.2em">System</tspan><tspan x="0" dy="1.2em">/</tspan><tspan x="0" dy="1.2em">BT</tspan>
-</text>
+<a href="#System">
+<text x="0" y="-4" class="key tap layer-activator">System</text>
 </a></g>
 <g transform="translate(588, 231)" class="key keypos-46">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
@@ -579,8 +575,8 @@ rect.held, rect.combo.held {
 </g>
 </g>
 </g>
-<g transform="translate(40, 350)" class="layer-Nav / Mouse">
-<text x="0" y="28" class="label" id="Nav--Mouse">Nav / Mouse:</text>
+<g transform="translate(40, 350)" class="layer-Nav">
+<text x="0" y="28" class="label" id="Nav">Nav:</text>
 <g transform="translate(0, 56)">
 <g transform="translate(28, 56)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
@@ -852,8 +848,8 @@ rect.held, rect.combo.held {
 </g>
 </g>
 </g>
-<g transform="translate(40, 699)" class="layer-System / BT">
-<text x="0" y="28" class="label" id="System--BT">System / BT:</text>
+<g transform="translate(40, 699)" class="layer-System">
+<text x="0" y="28" class="label" id="System">System:</text>
 <g transform="translate(0, 56)">
 <g transform="translate(28, 56)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
