@@ -10,3 +10,8 @@ if(CONFIG_ZMK_SPLIT AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND CONFIG_ZMK_BLE)
     message(FATAL_ERROR "Cornix BLE patch failed; review the pinned ZMK revision.")
   endif()
 endif()
+
+# OLED timeout is independent of persisted keyboard activity settings.
+if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/oled_idle.c)
+endif()
