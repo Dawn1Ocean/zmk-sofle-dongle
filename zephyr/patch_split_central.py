@@ -8,8 +8,6 @@ import sys
 path = pathlib.Path(sys.argv[1])
 source = path.read_text()
 marker = "/* cornix-local: retry failed split scans */"
-if marker in source:
-    sys.exit(0)
 
 changes = [
     (
@@ -70,6 +68,10 @@ static K_WORK_DELAYABLE_DEFINE(scan_retry_work, scan_retry_cb);""",
         int err = stop_scanning();""",
     ),
 ]
+if marker in source:
+    if all(source.count(new) == 1 for old, new in changes):
+        sys.exit(0)
+    sys.exit("Cornix BLE patch marker found but contents differ; restore clean dependency.")
 for old, new in changes:
     if source.count(old) != 1:
         sys.exit("Cornix BLE patch context changed; review upstream central.c before updating.")
