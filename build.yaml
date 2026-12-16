@@ -10,6 +10,7 @@ include:
   # Both Cornix halves are BLE split peripherals in dongle mode.
   - board: cornix_ph_left//zmk
     shield: cornix_indicator
+    shield: cornix_indicator
     artifact-name: cornix_left_for_dongle_nosd
 
   - board: cornix_right//zmk
