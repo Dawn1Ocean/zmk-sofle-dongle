@@ -1,0 +1,3 @@
+boards:
+  - extend: cornix_right
+  - extend: cornix_ph_left

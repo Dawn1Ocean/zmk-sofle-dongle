@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+
+# The ZMK board-compatibility marker is hidden and must be provided by
+# board Kconfig defaults rather than by a user .conf file.
+if BOARD_CORNIX_RIGHT || BOARD_CORNIX_PH_LEFT
+
+config ZMK_BOARD_COMPAT
+    default y
+
+endif

@@ -31,6 +31,12 @@ manifest:
       revision: bc114546392b4615ac90a99140eaf21dde31209d
       clone-depth: 1
 
+    # Cornix hardware status LEDs; pin for reproducible builds.
+    - name: zmk-rgbled-widget
+      remote: hitsmaxft
+      revision: a2b29334b8598d7351c1f4429c5c083b2c0a3bc5
+      clone-depth: 1
+
     - name: zmk-dongle-display
       remote: englmaxi
       revision: 2bb333f87136d33e94a49d86236ed9ec254a8060
