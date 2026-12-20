@@ -1,4 +1,5 @@
 name: Build ZMK firmware
+# Trigger a fresh build for the DYA Studio Input Stream configuration.
 on:
   workflow_dispatch:
   push:
