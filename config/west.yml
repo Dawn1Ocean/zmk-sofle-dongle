@@ -42,6 +42,13 @@ manifest:
       revision: 2bb333f87136d33e94a49d86236ed9ec254a8060
       clone-depth: 1
 
+    # Live key/layer event stream for DYA Studio's Keymap Stream toggle.
+    # Pinned for reproducible builds; only enabled on the USB dongle (Central).
+    - name: zmk-feature-input-stream
+      remote: cormoran
+      revision: aeb015908a42a7615ccdccc7feb3a10d23132a71
+      clone-depth: 1
+
     # DYA Studio extensions and runtime behaviors retained from the Sofle setup.
     - name: zmk-module-ble-management
       remote: cormoran
