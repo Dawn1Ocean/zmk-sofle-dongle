@@ -15,3 +15,12 @@
 - The two physical Momentary positions are 42 (left) and 45 (right). Both must remain usable in the opposite parent layer. The compiled Nav default at position 45 is now transparent instead of Home; saved DYA overrides still take precedence.
 - Validate both press orders: left then right, and right then left. Both held should show Extra. Releasing either key should return to the remaining parent layer, and releasing both should return to Base. If only one press order fails, set the other Momentary position in that first-active parent layer to Transparent in DYA and save.
 - Update only the dongle for this change. No settings reset or peripheral reflash is required.
+
+## DYA runtime macros and Combos
+
+- The dongle enables `zmk-feature-runtime-macro`, `zmk-feature-runtime-combo`, and their shared `zmk-feature-custom-settings` store. All three revisions are pinned in `config/west.yml`; their RPC schemas match DYA Studio `v2026.09.20.0`.
+- There are eight macro slots and eight Combo slots. Macros have a 256-byte encoded-body limit, a 4096-byte shared name/body pool, and a 64-action playback limit. The core behavior queue holds 128 events so a sequence of 64 taps can enqueue both press and release events.
+- `runtime_macro.dtsi` declares the Runtime Macro behavior without assigning keys or creating example macros. The driver and custom settings modules are enabled only on the dongle. Keep this include unconditional: Zephyr processes devicetree before Kconfig. The four layers and every existing key/encoder binding are retained; all user choices remain in DYA Studio.
+- Preserve `ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE`. Do not copy the macro README's CRC16 example into this existing installation: old IDs are restored by behavior name, and newly added behaviors receive new saved IDs.
+- Custom RPC requests can carry up to 192 payload bytes, and the RX ring buffer is 256 bytes. The pinned core decodes frames incrementally; these are separate buffer limits, not a claim that a complete escaped frame fits in the RX ring. The main stack is 2048 bytes because persisted custom settings load on that thread; the existing RPC stack and low-priority work queue remain separate.
+- Sticky Key and Caps Word were already compiled into the firmware. Users can bind them in DYA without additional firmware changes.

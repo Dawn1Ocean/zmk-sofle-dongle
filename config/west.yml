@@ -49,6 +49,23 @@ manifest:
       revision: aeb015908a42a7615ccdccc7feb3a10d23132a71
       clone-depth: 1
 
+    # Runtime macro/Combo APIs matching DYA Studio v2026.09.20.0.
+    # Their shared persistent store is explicit and pinned as well.
+    - name: zmk-feature-custom-settings
+      remote: cormoran
+      revision: c6a7fef3a3be3d3ace5de9a4b0628c6418cd1f3f
+      clone-depth: 1
+
+    - name: zmk-feature-runtime-macro
+      remote: cormoran
+      revision: 38530962eb7061b60efcb98e84585cfb1f0cb6de
+      clone-depth: 1
+
+    - name: zmk-feature-runtime-combo
+      remote: cormoran
+      revision: d9490e7b5d41c516221d131241009e81740efcee
+      clone-depth: 1
+
     # DYA Studio extensions and runtime behaviors retained from the Sofle setup.
     - name: zmk-module-ble-management
       remote: cormoran

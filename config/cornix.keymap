@@ -1,5 +1,7 @@
 #include <behaviors.dtsi>
 #include <behaviors/runtime-sensor-rotate.dtsi>
+// Register an editable behavior without assigning any key or default macro.
+#include <behaviors/runtime_macro.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/outputs.h>
