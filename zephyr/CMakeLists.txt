@@ -36,3 +36,23 @@ if(CONFIG_ZMK_STUDIO AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     message(FATAL_ERROR "Cornix RPC patch context changed; review pinned dependencies.")
   endif()
 endif()
+
+# Explicit half identity uses the existing relay transport. Only the Central
+# collects measured BAS values and owns the OLED widget.
+if(CONFIG_CORNIX_HALF_STATUS)
+  zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/include)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/cornix_half_status.c)
+  if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/cornix_half_state.c)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    execute_process(
+      COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_half_status.py"
+              "${APPLICATION_SOURCE_DIR}/src/split/bluetooth/central.c"
+              "${APPLICATION_SOURCE_DIR}/../../zmk-dongle-display/boards/shields/dongle_display/widgets/battery_status.c"
+      RESULT_VARIABLE half_status_patch_result
+    )
+    if(NOT half_status_patch_result EQUAL 0)
+      message(FATAL_ERROR "Cornix half-status patch failed; review the pinned core/display modules.")
+    endif()
+  endif()
+endif()

@@ -1,0 +1,9 @@
+config CORNIX_HALF_STATUS
+    bool "Cornix verified half identity and OLED battery status"
+    depends on ZMK_SPLIT && ZMK_SPLIT_BLE && ZMK_SPLIT_RELAY_EVENT
+    select ZMK_LOW_PRIORITY_WORK_QUEUE
+    default n
+    help
+      Report the explicitly configured left/right board role at connection time.
+      On the dongle, show separate half connection and measured battery states.
+      Enable on the dongle and both halves; leave disabled on settings-reset images.

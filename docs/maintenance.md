@@ -24,3 +24,22 @@
 - Preserve `ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE`. Do not copy the macro README's CRC16 example into this existing installation: old IDs are restored by behavior name, and newly added behaviors receive new saved IDs.
 - Custom RPC requests can carry up to 192 payload bytes, and the RX ring buffer is 256 bytes. The pinned core decodes frames incrementally; these are separate buffer limits, not a claim that a complete escaped frame fits in the RX ring. The main stack is 2048 bytes because persisted custom settings load on that thread; the existing RPC stack and low-priority work queue remain separate.
 - Sticky Key and Caps Word were already compiled into the firmware. Users can bind them in DYA without additional firmware changes.
+
+## Identified left/right OLED status
+
+- Enable `CORNIX_HALF_STATUS` on the normal dongle and both normal peripheral targets. It defaults off and is not enabled for either settings-reset image. This update requires flashing all three normal images; no settings reset or re-pairing is intentionally required.
+- The left and right builds report their explicit board roles over the existing split relay. Bluetooth address-slot indices are never treated as left/right labels. A versioned request/reply and session cookie prevent old queued replies from identifying a new connection.
+- Identity queries run only after connection changes, on the existing low-priority work queue. At most six attempts are made, after approximately 1, 3, 7, 15, 31, and 63 seconds, stopping when all connected halves are identified. There is no identity heartbeat, extra ADC polling, or key-processing wait. The peripheral low-priority stack is 1536 bytes to cover the reply and existing relay serialization.
+- The checked hooks in `zephyr/patch_half_status.py` read real BAS notifications and initial reads separately from the upstream synthetic disconnect value of zero. The existing battery reporting cadence is unchanged. Disconnect clears the cached measurement; reconnect requires fresh identity and battery data.
+- The OLED keeps its three-row battery area, labeled `D`, `L`, and `R`. An identified connected half shows its percentage, including a real `0%`; `--%` means its battery has not yet been read; `OFF` means that side is absent and no unidentified connected peer could be it; `?` means identity is still unknown; `ERR` means two connected devices claim the same side.
+- At 15% or below, a half's row adds `!` and static inverse text. The warning clears at 18% or above to avoid repeated threshold changes. Status updates neither restart the 30-minute OLED inactivity timer nor wake a blanked screen. The existing output, modifiers, lock indicators, cat animation, and stable-ID layer-name patch remain in place.
+- The battery widget replacement is stored locally in `zephyr/cornix_battery_status.c`; replacement requires the exact pinned upstream widget hash. The BLE hooks require exact contexts and are idempotent. Review these hooks and the separate scan-recovery patch together before changing the core or display revision.
+
+Run the pure state-transition checks with a host C compiler:
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror -Izephyr/include zephyr/cornix_half_state.c tests/cornix_half_state.c -o /tmp/cornix-half-state-test
+/tmp/cornix-half-state-test
+```
+
+These checks cover reversed connection order, unknown identity, measured zero, disconnect/reconnect, stale replies, role conflicts, slot reuse, invalid data, and warning thresholds. They do not measure physical radio latency or battery life.
