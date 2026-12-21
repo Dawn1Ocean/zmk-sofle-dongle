@@ -69,6 +69,16 @@
         };
     };
 
+    // These are stable layer IDs, independent of the order/names saved in Studio.
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+
+        system_nav_extra {
+            if-layers = <1 2>;
+            then-layer = <3>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
@@ -89,7 +99,7 @@
                 &kp GRAVE  &kp N1 &kp N2 &kp N3 &kp N4 &kp N5               &kp N6 &kp N7 &kp N8 &kp N9 &kp N0 &kp DEL
                 &trans     &kp F1 &kp F2 &kp F3 &kp F4 &kp F5               &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &kp F11
                 &trans     &mkp LCLK &mkp MCLK &mkp RCLK &mkp MB4 &mkp MB5  &msc SCRL_UP &msc SCRL_DOWN &kp LEFT &kp DOWN &kp UP &kp RIGHT &kp F12 &trans
-                &trans     &trans &trans &trans &trans &trans               &msc SCRL_DOWN &kp HOME &kp PG_DN &kp PG_UP &kp END &kp INSERT
+                &trans     &trans &trans &trans &trans &trans               &msc SCRL_DOWN &trans &kp PG_DN &kp PG_UP &kp END &kp INSERT
             >;
             sensor-bindings = <&rsr_trans_5 &rsr_trans_0>;
         };
@@ -103,6 +113,19 @@
                 &trans &trans &trans &trans &trans &trans                                         &trans &trans &trans &trans &trans &trans
             >;
             sensor-bindings = <&rsr_f20_f21 &rsr_trans_0>;
+        };
+
+        // Append the new layer so existing Studio layer IDs and settings stay valid.
+        // Both parent layers remain active; transparent keys inherit their bindings.
+        extra {
+            display-name = "Extra";
+            bindings = <
+                &trans &trans &trans &trans &trans &trans                 &trans &trans &trans &trans &trans &trans
+                &trans &trans &trans &trans &trans &trans                 &trans &trans &trans &trans &trans &trans
+                &trans &trans &trans &trans &trans &trans &trans &trans   &trans &trans &trans &trans &trans &trans
+                &trans &trans &trans &trans &trans &trans                 &trans &trans &trans &trans &trans &trans
+            >;
+            sensor-bindings = <&rsr_trans_5 &rsr_trans_0>;
         };
     };
 };
