@@ -16,6 +16,19 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/oled_idle.c)
 endif()
 
+# Studio can reorder layers; the OLED name API requires a stable layer ID.
+if(CONFIG_ZMK_DONGLE_DISPLAY_LAYER AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_dongle_layer_order.py"
+            "${APPLICATION_SOURCE_DIR}/../../zmk-dongle-display/boards/shields/dongle_display/widgets/layer_status.c"
+    RESULT_VARIABLE layer_patch_result
+  )
+  if(NOT layer_patch_result EQUAL 0)
+    message(FATAL_ERROR "Cornix OLED layer patch context changed; review the pinned display module.")
+  endif()
+endif()
+
 if(CONFIG_ZMK_STUDIO AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_rpc_warnings.py" "${APPLICATION_SOURCE_DIR}" RESULT_VARIABLE rpc_patch_result)
