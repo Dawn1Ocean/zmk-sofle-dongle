@@ -46,6 +46,30 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.verify_fixture_dir(directory, self.lock)
 
+    def test_complete_lock_requires_all_ten_reviewed_sources(self):
+        lock = json.loads((ROOT / "scripts/regression-fixtures.json").read_text())
+        runner.validate_lock(ROOT, lock)
+        self.assertEqual(len(lock["files"]), 10)
+        for name in ("layer_status.c", "battery_status.c", "event_manager.h",
+                     "studio_custom.h", "settings_rpc_handler.c"):
+            with self.subTest(missing=name):
+                incomplete = {"version": 1, "files": [entry for entry in lock["files"]
+                                                       if entry["name"] != name]}
+                with self.assertRaisesRegex(ValueError, "ten sources"):
+                    runner.validate_lock(ROOT, incomplete)
+
+    def test_added_fixtures_remain_pinned_to_west_repository_and_revision(self):
+        lock = json.loads((ROOT / "scripts/regression-fixtures.json").read_text())
+        for name in ("layer_status.c", "battery_status.c", "event_manager.h",
+                     "studio_custom.h", "settings_rpc_handler.c"):
+            for field, value in (("repository", "unreviewed/repository"), ("revision", "f" * 40)):
+                with self.subTest(name=name, field=field):
+                    changed = json.loads(json.dumps(lock))
+                    entry = next(item for item in changed["files"] if item["name"] == name)
+                    entry[field] = value
+                    with self.assertRaises(ValueError):
+                        runner.validate_lock(ROOT, changed)
+
     def test_explicit_and_new_tests_are_scheduled_once(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -63,6 +87,18 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(commands["test_oled_shift.py"][-2:],
                              ["--screen-source", str(root / "fixtures/custom_status_screen.c")])
             self.assertTrue(commands["test_rgbled_battery.py"][-1].endswith("battery.c"))
+            for name in ("test_patch_compatibility.py", "test_check_upstream.py"):
+                self.assertEqual(commands[name][-2:], ["--fixture-dir", str(root / "fixtures")])
+
+    def test_missing_compatibility_suite_fails_discovery(self):
+        for omitted in ("test_patch_compatibility.py", "test_check_upstream.py"):
+            with self.subTest(omitted=omitted), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root / "tests").mkdir()
+                for name in set(runner.FIXTURE_TESTS) - {omitted}:
+                    (root / "tests" / name).touch()
+                with self.assertRaisesRegex(ValueError, omitted):
+                    runner.python_suites(root, root / "fixtures")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,24 @@
 # Cornix firmware maintenance
 
+## Branch and maintenance scope
+
+`main` is the repository's default branch and contains firmware for another keyboard.
+Leave its contents, branch name and default-branch setting unchanged. Cornix pull
+requests must target `cornix-v3.0.0-dongle` explicitly; do not accept GitHub's default
+PR base without checking it.
+
+The current maintenance candidate, `cornix/maintenance/upstream-checks`, starts from
+Build 61 (`df85efd57ff341a0b7f82e89ccb05e6e38a0677e`) and targets the Cornix maintenance
+branch. Future dependency upgrades use `cornix/upgrade/<name>` branches created from
+`cornix-v3.0.0-dongle`. See [Upstream upgrade procedure](upstream-upgrades.md) for the
+preflight commands, review boundaries and hardware acceptance checklist, and the
+[patch index](../patches/README.md) for all local dependency patches.
+
+This maintenance change adds CI checks, patch inventory and upgrade documentation.
+It does not change the runtime firmware, keymap, OLED behavior or dependency
+revisions. There is no need to flash another image just to adopt these checks.
+The firmware instructions below continue to describe the existing Build 61 behavior.
+
 - Keep the ZMK and LED module revisions pinned in config/west.yml.
 - The split-central recovery patch is in zephyr/patch_split_central.py; the module CMake applies it to the fetched ZMK source during configuration, not to the upstream repository. It matches exact contexts and fails the build if they change.
 - Before upgrading ZMK, inspect upstream split/bluetooth/central.c for equivalent fixes; remove the local patch if superseded, otherwise adapt and test it.
@@ -47,19 +66,27 @@ These checks cover reversed connection order, unknown identity, measured zero, d
 
 ## Automated regression and firmware checks
 
-- `.github/workflows/build.yml` runs host regression tests before the existing five-target build. A failed regression job blocks the build. The successful build is followed by UF2 artifact validation; reports are uploaded separately from the `firmware` artifact.
+- [The Cornix workflow](../.github/workflows/build.yml) runs in this order: branch scope and upstream patch preflight, host regression tests, the existing five-target build, then UF2 artifact validation. A failure blocks the later stages. Reports are uploaded separately from the `firmware` artifact.
+- Push builds are limited to `cornix-v3.0.0-dongle` and the existing `fix/cornix-zephyr-4-1-peripheral-build` branch. Candidate branches run through pull requests targeting `cornix-v3.0.0-dongle`; they do not also trigger a push build. Pull request checks use GitHub's default `refs/pull/<number>/merge` checkout, testing the proposed Cornix merge rather than only the source-branch tip. Manual dispatch accepts those two named branches or a `cornix/` branch and rejects `main`.
 - The reusable ZMK workflow and the directly invoked checkout, Python and artifact actions are pinned to reviewed commit SHAs. The CI changes retain the pinned dependencies in `config/west.yml` and the board build matrix. The reusable workflow still owns its build container; review the resulting SDK/container identity when maintaining build dependencies.
-- `scripts/run_regression.py` verifies `scripts/regression-fixtures.json` against the fixed repositories and commits in `config/west.yml`. It fetches the five reviewed upstream files through the GitHub Contents API, verifies their reported metadata and Git blob identity, and writes the decoded bytes without newline normalization. The fifth source is the fixed display module's `custom_status_screen.c`, used by the OLED layout patch checks. A source mismatch fails before tests execute.
-- The runner compiles/runs the pure half-state model, then runs each `tests/test_*.py` once. OLED, RGB and identity suites receive their explicitly declared upstream fixtures. Missing required suites fail instead of being silently skipped. Optional `--fixture-dir DIR` requires an identical `fixtures.json` and verifies every file's bytes, enabling the same checks offline.
+- [The upstream checker](../scripts/check_upstream.py) inventories all seven patch scripts and their ten source files across four projects. It validates the current lock and CMake application order, applies the patches twice in a temporary west-shaped workspace, and checks the second pass changes no file. It does not edit the actual source checkout, `west.yml`, fixture lock or patch hashes. Its optional candidate mode reports revision/file changes and requires review even when all patches still apply; it does not certify a whole upstream release.
+- `scripts/run_regression.py` verifies `scripts/regression-fixtures.json` against the fixed repositories and commits in `config/west.yml`. It fetches ten reviewed upstream files through the GitHub Contents API, verifies their reported metadata and Git blob identity, and writes the decoded bytes without newline normalization. These cover all indexed patch targets, including the layer widget, battery widget and three RPC files as well as the earlier five sources. A source mismatch fails before tests execute.
+- The runner compiles/runs the pure half-state model, then runs each `tests/test_*.py` once. OLED, RGB and identity suites receive their explicitly declared upstream fixtures. The legacy patch and upstream-checker suites receive an explicit `--fixture-dir DIR`. Missing required suites fail instead of being silently skipped. Optional `--fixture-dir DIR` on the runner requires an identical `fixtures.json` and verifies every file's bytes, enabling the same checks offline.
 - `scripts/validate_uf2.py` requires the exact three normal and two reset filenames from the current matrix. It checks each UF2's framing, payloads, sequence, non-overlapping addresses and nRF52840 family. Normal images must start at `0x1000` and stay below `0xD4000`. This checks image format and addresses; it does not infer runtime reset behavior from file bytes. Final configuration review still verifies normal images do not enable settings reset.
 - Test and artifact reports record pass/fail status. Normal firmware delivery packages include only the three normal UF2 files; reset images remain separate. The CI checks themselves add no device-side periodic work, display page or key assignment.
 
-Run all host checks from the repository root:
+Run the fixed-dependency preflight and all host checks from the repository root:
 
 ```sh
 python3 -m pip install -r scripts/requirements-ci.txt
+python3 scripts/check_upstream.py --report upstream_report.json --markdown upstream_report.md
 python3 scripts/run_regression.py --report regression_report.json
 ```
+
+For an offline run, pass the same verified ten-file directory with
+`--fixture-dir /path/to/fixtures` to both commands. Candidate preflight uses
+`--candidate PROJECT=SHA` and has intentionally stricter adoption rules; see the
+[upgrade procedure](upstream-upgrades.md#check-a-proposed-upstream-commit).
 
 Validate an extracted Actions firmware artifact with:
 
