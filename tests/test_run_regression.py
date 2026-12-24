@@ -60,6 +60,8 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(len(commands["test_future_behavior.py"]), 2)
             self.assertIn("--core-source", commands["test_display_pause.py"])
             self.assertIn("--central-source", commands["test_half_status_recovery.py"])
+            self.assertEqual(commands["test_oled_shift.py"][-2:],
+                             ["--screen-source", str(root / "fixtures/custom_status_screen.c")])
             self.assertTrue(commands["test_rgbled_battery.py"][-1].endswith("battery.c"))
 
 

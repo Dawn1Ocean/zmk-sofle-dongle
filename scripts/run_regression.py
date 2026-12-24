@@ -1,7 +1,7 @@
 """Run the firmware host tests against reviewed, byte-exact upstream fixtures.
 
 CI fetches fixtures from config/west.yml's pinned commits. Offline runs may pass
---fixture-dir DIR containing the four files and a fixtures.json identical to
+--fixture-dir DIR containing the five files and a fixtures.json identical to
 scripts/regression-fixtures.json; source bytes are still verified independently.
 Install scripts/requirements-ci.txt before running this script.
 """
@@ -26,6 +26,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_TESTS = {
     "test_display_pause.py": ("--core-source", "display_main.c"),
+    "test_oled_shift.py": ("--screen-source", "custom_status_screen.c"),
     "test_rgbled_spi_pm.py": ("rgb_widget.c", "battery.c"),
     "test_rgbled_battery.py": ("rgb_widget.c", "battery.c"),
     "test_half_status_recovery.py": ("--central-source", "central.c"),
@@ -40,8 +41,8 @@ def validate_lock(root, lock):
     manifest = yaml.safe_load((root / "config/west.yml").read_text())["manifest"]
     projects = {project["name"]: project for project in manifest["projects"]}
     remotes = {remote["name"]: remote["url-base"] for remote in manifest["remotes"]}
-    if lock.get("version") != 1 or len(lock.get("files", [])) != 4:
-        raise ValueError("Expected regression fixture manifest version 1 with four sources")
+    if lock.get("version") != 1 or len(lock.get("files", [])) != 5:
+        raise ValueError("Expected regression fixture manifest version 1 with five sources")
     names = set()
     for entry in lock["files"]:
         if Path(entry["name"]).name != entry["name"] or entry["name"] in names:
@@ -60,7 +61,7 @@ def validate_lock(root, lock):
             raise ValueError(f"Fixture repository differs from west.yml: {entry['project']}")
         if not re.fullmatch(r"[0-9a-f]{40}", entry["blob_sha"]) or entry["size"] <= 0:
             raise ValueError("Invalid fixture blob metadata")
-    if names != {"display_main.c", "battery.c", "central.c", "rgb_widget.c"}:
+    if names != {"display_main.c", "battery.c", "central.c", "rgb_widget.c", "custom_status_screen.c"}:
         raise ValueError("Unexpected regression fixture filenames")
 
 

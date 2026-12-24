@@ -48,11 +48,11 @@ These checks cover reversed connection order, unknown identity, measured zero, d
 ## Automated regression and firmware checks
 
 - `.github/workflows/build.yml` runs host regression tests before the existing five-target build. A failed regression job blocks the build. The successful build is followed by UF2 artifact validation; reports are uploaded separately from the `firmware` artifact.
-- The reusable ZMK workflow and the directly invoked checkout, Python and artifact actions are pinned to reviewed commit SHAs. `config/west.yml`, the board build matrix and all device configuration remain unchanged. The reusable workflow still owns its build container; review the resulting SDK/container identity when maintaining build dependencies.
-- `scripts/run_regression.py` verifies `scripts/regression-fixtures.json` against the fixed repositories and commits in `config/west.yml`. It fetches the four reviewed upstream files through the GitHub Contents API, verifies their reported metadata and Git blob identity, and writes the decoded bytes without newline normalization. A source mismatch fails before tests execute.
+- The reusable ZMK workflow and the directly invoked checkout, Python and artifact actions are pinned to reviewed commit SHAs. The CI changes retain the pinned dependencies in `config/west.yml` and the board build matrix. The reusable workflow still owns its build container; review the resulting SDK/container identity when maintaining build dependencies.
+- `scripts/run_regression.py` verifies `scripts/regression-fixtures.json` against the fixed repositories and commits in `config/west.yml`. It fetches the five reviewed upstream files through the GitHub Contents API, verifies their reported metadata and Git blob identity, and writes the decoded bytes without newline normalization. The fifth source is the fixed display module's `custom_status_screen.c`, used by the OLED layout patch checks. A source mismatch fails before tests execute.
 - The runner compiles/runs the pure half-state model, then runs each `tests/test_*.py` once. OLED, RGB and identity suites receive their explicitly declared upstream fixtures. Missing required suites fail instead of being silently skipped. Optional `--fixture-dir DIR` requires an identical `fixtures.json` and verifies every file's bytes, enabling the same checks offline.
 - `scripts/validate_uf2.py` requires the exact three normal and two reset filenames from the current matrix. It checks each UF2's framing, payloads, sequence, non-overlapping addresses and nRF52840 family. Normal images must start at `0x1000` and stay below `0xD4000`. This checks image format and addresses; it does not infer runtime reset behavior from file bytes. Final configuration review still verifies normal images do not enable settings reset.
-- Test and artifact reports record pass/fail status. Normal firmware delivery packages include only the three normal UF2 files; reset images remain separate. This maintenance work adds no device-side periodic work, display page or key assignment.
+- Test and artifact reports record pass/fail status. Normal firmware delivery packages include only the three normal UF2 files; reset images remain separate. The CI checks themselves add no device-side periodic work, display page or key assignment.
 
 Run all host checks from the repository root:
 
@@ -76,6 +76,30 @@ python3 scripts/validate_uf2.py /path/to/extracted-firmware --report uf2_validat
 - Only actual key/encoder activity renews the OLED deadline. Battery, connection, and identity updates still update cached widget state without waking the screen. Check the latest activity timestamp before blanking so a queued timeout cannot override recent input. Failed display transitions remain retryable.
 - Both patches require the reviewed upstream source and verify already-patched content. If the core or RGB revision changes, re-review the power transitions rather than weakening these checks. OLED percentage reporting remains separate from the LED's private display filtering.
 - Validation must cover normal power-off/wake, already-active/suspended devices, failed PM and display operations, and queued display ticks. Build all three normal images, confirm the configuration and flash partitions remain unchanged, and verify UF2 addresses before delivery. These checks do not establish a measured current reduction or a battery-life increase on physical hardware.
+
+## OLED pixel shift and idle dimming
+
+- The normal dongle adds one-pixel OLED shifting and idle dimming to its existing display work queue. The default shift interval is 120 seconds; horizontal and vertical offsets remain within one pixel of the centered position. No independent Zephyr polling thread, radio traffic, battery sample or key-processing delay is added for the shift.
+- The checked layout patch applies only to the pinned display module's `custom_status_screen.c`. It creates a 126-by-62 content area within the 128-by-64 screen, preserving the font and widget sizes. Edge margins and the cat/layer anchors are adjusted to leave room for every shift position. Keep the existing battery rows, output state, modifiers, lock indicators, layer name and cat; no information page or key assignment is added.
+- After two minutes without a real key or encoder event, the display contrast changes from the normal value 128 to the dim value 32. These are controller settings, not measured brightness or power percentages. Thirty minutes without input still blanks the screen and stops the existing display tick. Battery, connection and identity updates do not renew either inactivity deadline or wake a blanked display.
+- Actual input restores the normal contrast and renews the inactivity deadlines. Display operations remain on the dedicated display work queue. Record a changed dim/blank state only after its hardware operation succeeds; failed transitions remain retryable without requiring another key press.
+- A failed panel command leaves the hardware state unknown, since a bus error does not prove the command had no effect. Reconfirm the required on/off state on recovery; a failed contrast write likewise invalidates the cached contrast. Before extending a delayed deadline, recheck the same input timestamp used to calculate it so that concurrent input cannot lose its immediate wake or brightness restore.
+- The shift uses an LVGL timer. Successful blanking pauses it along with the display tick. A successful wake resets its interval before resuming, preventing missed shifts from being replayed after a long sleep. Ordinary typing must not repeatedly reset the shift timer.
+- Verify all shift positions with three `100%` battery values, low-battery markers, `OFF`/`ERR`, cat animation frames and long scrolling layer names. Test dimming, fresh input around expired deadlines, failed contrast/blank/wake operations, uptime wrap and a long blanked interval. Host checks and builds cannot establish physical OLED lifetime, exact brightness or measured current savings.
+- The OLED changes affect only the dongle. The earlier half-identity and LED battery fixes remain part of the combined normal firmware package. Preserve the existing settings partitions, saved DYA keymap and Bluetooth pairing during normal upgrades.
+
+The normal dongle enables `CONFIG_CORNIX_OLED_SHIFT` and `CONFIG_CORNIX_OLED_DIM`.
+The display defaults are centralized in `zephyr/Kconfig`:
+
+| Setting | Default | Meaning |
+| --- | ---: | --- |
+| `CONFIG_CORNIX_OLED_SHIFT_INTERVAL_SECONDS` | 120 | Time between one-pixel shift steps while the display is active |
+| `CONFIG_CORNIX_OLED_DIM_AFTER_SECONDS` | 120 | Input inactivity before dimming |
+| `CONFIG_CORNIX_OLED_DIM_CONTRAST` | 32 | Dimmed controller contrast |
+| `CONFIG_CORNIX_OLED_NORMAL_CONTRAST` | 128 | Normal controller contrast |
+| `CONFIG_CORNIX_OLED_BLANK_AFTER_SECONDS` | 1800 | Input inactivity before complete blanking |
+
+These are firmware build settings. Changing them does not add a DYA settings page.
 
 ## LED battery validity and private filtering
 

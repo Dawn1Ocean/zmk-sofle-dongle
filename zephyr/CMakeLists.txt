@@ -24,6 +24,17 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     message(FATAL_ERROR "Cornix display pause patch failed; review the pinned display core.")
   endif()
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/oled_idle.c)
+  if(CONFIG_CORNIX_OLED_SHIFT)
+    execute_process(
+      COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_oled_layout.py"
+              "${APPLICATION_SOURCE_DIR}/../../zmk-dongle-display/boards/shields/dongle_display/custom_status_screen.c"
+      RESULT_VARIABLE oled_layout_patch_result
+    )
+    if(NOT oled_layout_patch_result EQUAL 0)
+      message(FATAL_ERROR "Cornix OLED layout patch failed; review the pinned display layout.")
+    endif()
+    target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/oled_shift.c)
+  endif()
 endif()
 
 # The Cornix status strip is SPI3's only user. Suspend it with the LED rail so

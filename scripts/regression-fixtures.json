@@ -36,6 +36,15 @@
       "path": "src/widget.c",
       "blob_sha": "8cb1abe2aeba0e16d4d8f53cebc53d3309f2918e",
       "size": 69326
+    },
+    {
+      "name": "custom_status_screen.c",
+      "project": "zmk-dongle-display",
+      "repository": "englmaxi/zmk-dongle-display",
+      "revision": "2bb333f87136d33e94a49d86236ed9ec254a8060",
+      "path": "boards/shields/dongle_display/custom_status_screen.c",
+      "blob_sha": "147f8d24b604621426a7243183e284ee1dcab1eb",
+      "size": 3552
     }
   ]
 }
