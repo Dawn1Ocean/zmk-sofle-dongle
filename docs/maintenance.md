@@ -56,7 +56,7 @@ These checks cover reversed connection order, unknown identity, measured zero, d
 
 ## Base defaults synchronized with the saved layout
 
-- Match the user-supplied Base screenshot. On the left, the inner standalone key is Left Alt; the lower outer keys are Left Ctrl / Caps Lock / Left Alt; the thumb keys are Left GUI / Space / System. Both Alt symbols are represented by `LALT`.
+- Match the user-supplied Base screenshot and the subsequent parameter clarification. On the left, the inner standalone key is consumer Mute (`C_MUTE`, HID usage `0x0C00E2`), despite its Alt-like icon; the lower outer keys are Left Ctrl / Caps Lock / Left Alt; the thumb keys are Left GUI / Space / System.
 - The right side keeps the layout shown in that same screenshot: inner standalone Up, outer Right Shift, thumb keys Nav / Enter / Delete, and lower Left / Down / Right arrows. This synchronizes the repository defaults with the user's current layout rather than migrating or overwriting saved runtime bindings.
 - Only Base bindings change. The other three layer binding arrays, layer IDs/names, conditional-layer rule and encoder bindings remain unchanged. At positions 43 and 44, the opposite parent layers remain transparent, allowing either press order to enter Extra.
 - The user's existing Studio keymap continues to override compiled defaults. Do not erase settings to apply this update; the screenshot already shows the desired layout saved on the device.

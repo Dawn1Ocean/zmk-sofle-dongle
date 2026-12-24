@@ -85,13 +85,14 @@
         compatible = "zmk,keymap";
 
         // Match the saved Base screenshot: left inner thumb is System (2),
-        // right inner thumb is Nav (1); both Alt symbols use left Alt.
+        // right inner thumb is Nav (1). The left inner standalone key is
+        // consumer Mute (0x0C00E2); its screenshot icon is not an Alt key.
         base {
             display-name = "Base";
             bindings = <
                 &kp ESC    &kp Q    &kp W    &kp E    &kp R    &kp T                 &kp Y    &kp U    &kp I    &kp O    &kp P    &kp BACKSPACE
                 &kp TAB    &kp A    &kp S    &kp D    &kp F    &kp G                 &kp H    &kp J    &kp K    &kp L    &kp SEMI &kp SQT
-                &kp LSHFT  &kp Z    &kp X    &kp C    &kp V    &kp B    &kp LALT    &kp UP        &kp N    &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RIGHT_SHIFT
+                &kp LSHFT  &kp Z    &kp X    &kp C    &kp V    &kp B    &kp C_MUTE  &kp UP        &kp N    &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RIGHT_SHIFT
                 &kp LCTRL  &kp CAPS &kp LALT &kp LEFT_GUI &kp SPACE &mo 2         &mo 1 &kp ENTER &kp DELETE &kp LEFT &kp DOWN &kp RIGHT
             >;
             sensor-bindings = <&rsr_vol &rsr_space_backspace>;
