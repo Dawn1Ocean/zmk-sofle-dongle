@@ -11,9 +11,35 @@ if(CONFIG_ZMK_SPLIT AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND CONFIG_ZMK_BLE)
   endif()
 endif()
 
-# OLED timeout is independent of persisted keyboard activity settings.
+# Pause the dedicated display tick when the independent OLED timer blanks it.
 if(CONFIG_ZMK_DISPLAY AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/include)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_display_pause.py"
+            "${APPLICATION_SOURCE_DIR}/src/display/main.c"
+    RESULT_VARIABLE display_pause_patch_result
+  )
+  if(NOT display_pause_patch_result EQUAL 0)
+    message(FATAL_ERROR "Cornix display pause patch failed; review the pinned display core.")
+  endif()
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/oled_idle.c)
+endif()
+
+# The Cornix status strip is SPI3's only user. Suspend it with the LED rail so
+# nrfx performs the nRF52840 anomaly 195 cleanup after the last indicator frame.
+if(CONFIG_RGBLED_WIDGET_WS2812 AND CONFIG_ZMK_SPLIT AND
+   NOT CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND
+   (CONFIG_BOARD_CORNIX_PH_LEFT OR CONFIG_BOARD_CORNIX_RIGHT))
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_rgbled_spi_pm.py"
+            "${APPLICATION_SOURCE_DIR}/../../zmk-rgbled-widget/src/widget.c"
+    RESULT_VARIABLE rgbled_spi_pm_patch_result
+  )
+  if(NOT rgbled_spi_pm_patch_result EQUAL 0)
+    message(FATAL_ERROR "Cornix RGB SPI power patch failed; review the pinned LED module.")
+  endif()
 endif()
 
 # Studio can reorder layers; the OLED name API requires a stable layer ID.
