@@ -12,7 +12,7 @@
 - `config/cornix.keymap` activates the new Extra layer (stable ID 3) while both original non-base layers (stable IDs 1 and 2) are active. These IDs do not change when Studio renames or reorders the layers.
 - Extra is appended after the three existing layers and starts with 50 transparent key bindings and transparent encoder bindings. Its key assignments remain editable in DYA Studio. Transparent bindings fall through to the still-active parent layers.
 - With the existing three layers present, upgrading from the three-layer firmware preserves saved names, bindings, and ordering: the saved three-byte order replaces only the first three entries of the new four-entry default order. Keep Extra at a higher priority than both parent layers in DYA.
-- The two physical Momentary positions are 42 (left) and 45 (right). Both must remain usable in the opposite parent layer. The compiled Nav default at position 45 is now transparent instead of Home; saved DYA overrides still take precedence.
+- The current Base defaults place System (`&mo 2`) at position 43 (left inner thumb) and Nav (`&mo 1`) at position 44 (right inner thumb), matching the user's saved screenshot. Indices are zero-based and follow the Cornix physical layout. Both must remain usable in the opposite parent layer. Saved DYA overrides still take precedence.
 - Validate both press orders: left then right, and right then left. Both held should show Extra. Releasing either key should return to the remaining parent layer, and releasing both should return to Base. If only one press order fails, set the other Momentary position in that first-active parent layer to Transparent in DYA and save.
 - Update only the dongle for this change. No settings reset or peripheral reflash is required.
 
@@ -53,3 +53,10 @@ These checks cover reversed connection order, unknown identity, measured zero, d
 - Only actual key/encoder activity renews the OLED deadline. Battery, connection, and identity updates still update cached widget state without waking the screen. Check the latest activity timestamp before blanking so a queued timeout cannot override recent input. Failed display transitions remain retryable.
 - Both patches require the reviewed upstream source and verify already-patched content. If the core or RGB revision changes, re-review the power transitions rather than weakening these checks. Keep these changes separate from future LED battery-display cleanup or battery-percentage smoothing.
 - Validation must cover normal power-off/wake, already-active/suspended devices, failed PM and display operations, and queued display ticks. Build all three normal images, confirm the configuration and flash partitions remain unchanged, and verify UF2 addresses before delivery. These checks do not establish a measured current reduction or a battery-life increase on physical hardware.
+
+## Base defaults synchronized with the saved layout
+
+- Match the user-supplied Base screenshot. On the left, the inner standalone key is Left Alt; the lower outer keys are Left Ctrl / Caps Lock / Left Alt; the thumb keys are Left GUI / Space / System. Both Alt symbols are represented by `LALT`.
+- The right side keeps the layout shown in that same screenshot: inner standalone Up, outer Right Shift, thumb keys Nav / Enter / Delete, and lower Left / Down / Right arrows. This synchronizes the repository defaults with the user's current layout rather than migrating or overwriting saved runtime bindings.
+- Only Base bindings change. The other three layer binding arrays, layer IDs/names, conditional-layer rule and encoder bindings remain unchanged. At positions 43 and 44, the opposite parent layers remain transparent, allowing either press order to enter Extra.
+- The user's existing Studio keymap continues to override compiled defaults. Do not erase settings to apply this update; the screenshot already shows the desired layout saved on the device.

@@ -5,6 +5,7 @@ The upstream file is supplied explicitly; tests never fetch or vendor it.
 """
 
 import importlib.util
+from hashlib import sha1
 from pathlib import Path
 import subprocess
 import sys
@@ -36,7 +37,11 @@ def extract_function(source, declaration):
 class RgbSpiPmTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = UPSTREAM.read_text()
+        raw = UPSTREAM.read_bytes()
+        blob = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if blob != "8cb1abe2aeba0e16d4d8f53cebc53d3309f2918e":
+            raise AssertionError("Fixture does not match the pinned Git blob byte for byte")
+        cls.source = raw.decode("utf-8")
         cls.patched = patch.patch_widget(cls.source)
 
     def test_round_trip_is_idempotent(self):

@@ -5,8 +5,8 @@ from pathlib import Path
 import sys
 
 MARKER = "/* cornix-local: pause display ticks while blanked */"
-UPSTREAM_SHA256 = "eea49cd80429d6140df3ffa23cfe0dca4d556192e04509aaec9c3ecd0c9a6bef"
-PATCHED_SHA256 = "e33e8f68cb5bd1d03261f4e29bfaf346da59cc49ecd9ee4de8c7664398328c56"
+UPSTREAM_SHA256 = "5fb57bfd40f30b09cbf0246831892eecd82b60b07c1bc02d9d3fa8ef1a2544c5"
+PATCHED_SHA256 = "38f5710318f70424ad95de412594e98830ae644fae5dfa7d67d1283185c01203"
 
 CHANGES = [
     (

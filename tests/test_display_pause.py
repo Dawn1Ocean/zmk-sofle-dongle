@@ -5,7 +5,7 @@ file is supplied separately so the config repository does not copy ZMK sources.
 """
 
 import argparse
-from hashlib import sha256
+from hashlib import sha1, sha256
 import importlib.util
 from pathlib import Path
 import re
@@ -252,6 +252,9 @@ class DisplayPauseTests(unittest.TestCase):
     source = ""
 
     def test_patch_is_exact_and_idempotent(self):
+        raw = self.source.encode()
+        git_blob = b"blob " + str(len(raw)).encode() + b"\0" + raw
+        self.assertEqual(sha1(git_blob).hexdigest(), "a86bfad51ca3ca05afa2b30cd417e4a67075b8cd")
         result = patch.patch_display(self.source)
         self.assertEqual(sha256(result.encode()).hexdigest(), patch.PATCHED_SHA256)
         self.assertEqual(patch.patch_display(result), result)

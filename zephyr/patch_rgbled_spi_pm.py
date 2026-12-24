@@ -10,7 +10,9 @@ from pathlib import Path
 import sys
 
 
-UPSTREAM_SHA256 = "a7d06e5476826dde8868eaf1f5e1986001ece5583bd0b85ecef5154d05a4b3af"
+# Exact Git blob 8cb1abe2aeba0e16d4d8f53cebc53d3309f2918e (69,326 UTF-8 bytes).
+# Preserve the upstream trailing newline exactly; do not normalize this input.
+UPSTREAM_SHA256 = "897c170e9526cc07a25caf2d8c9233ddbec9d666d7d991cddf0e865d9e139550"
 MARKER = "/* cornix-local: WS2812 SPI3 suspend/resume */"
 
 SPI_DEVICE = """
