@@ -31,9 +31,39 @@ manifest:
       revision: bc114546392b4615ac90a99140eaf21dde31209d
       clone-depth: 1
 
+    # Cornix hardware status LEDs; pin for reproducible builds.
+    - name: zmk-rgbled-widget
+      remote: hitsmaxft
+      revision: a2b29334b8598d7351c1f4429c5c083b2c0a3bc5
+      clone-depth: 1
+
     - name: zmk-dongle-display
       remote: englmaxi
       revision: 2bb333f87136d33e94a49d86236ed9ec254a8060
+      clone-depth: 1
+
+    # Live key/layer event stream for DYA Studio's Keymap Stream toggle.
+    # Pinned for reproducible builds; only enabled on the USB dongle (Central).
+    - name: zmk-feature-input-stream
+      remote: cormoran
+      revision: aeb015908a42a7615ccdccc7feb3a10d23132a71
+      clone-depth: 1
+
+    # Runtime macro/Combo APIs matching DYA Studio v2026.09.20.0.
+    # Their shared persistent store is explicit and pinned as well.
+    - name: zmk-feature-custom-settings
+      remote: cormoran
+      revision: c6a7fef3a3be3d3ace5de9a4b0628c6418cd1f3f
+      clone-depth: 1
+
+    - name: zmk-feature-runtime-macro
+      remote: cormoran
+      revision: 38530962eb7061b60efcb98e84585cfb1f0cb6de
+      clone-depth: 1
+
+    - name: zmk-feature-runtime-combo
+      remote: cormoran
+      revision: d9490e7b5d41c516221d131241009e81740efcee
       clone-depth: 1
 
     # DYA Studio extensions and runtime behaviors retained from the Sofle setup.

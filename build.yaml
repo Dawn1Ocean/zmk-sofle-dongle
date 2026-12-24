@@ -4,13 +4,18 @@ include:
   - board: nice_nano//zmk
     shield: cornix_dongle_adapter sofle_dongle_oled dongle_display
     snippet: studio-rpc-usb-uart nrf52840-nosd
+    cmake-args: -DEXTRA_CONF_FILE=\${ZMK_CONFIG}/cornix_dongle.conf
     artifact-name: cornix_dongle_nosd
 
   # Both Cornix halves are BLE split peripherals in dongle mode.
   - board: cornix_ph_left//zmk
+    shield: cornix_indicator
+    cmake-args: -DEXTRA_CONF_FILE=\${ZMK_CONFIG}/cornix_peripheral.conf
     artifact-name: cornix_left_for_dongle_nosd
 
   - board: cornix_right//zmk
+    shield: cornix_indicator
+    cmake-args: -DEXTRA_CONF_FILE=\${ZMK_CONFIG}/cornix_peripheral.conf
     artifact-name: cornix_right_nosd
 
   # Reset firmware must match each hardware flash layout.

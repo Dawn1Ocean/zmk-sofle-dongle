@@ -1,0 +1,62 @@
+config CORNIX_HALF_STATUS
+    bool "Cornix verified half identity and OLED battery status"
+    depends on ZMK_SPLIT && ZMK_SPLIT_BLE && ZMK_SPLIT_RELAY_EVENT
+    select ZMK_LOW_PRIORITY_WORK_QUEUE
+    default n
+    help
+      Report the explicitly configured left/right board role at connection time.
+      On the dongle, show separate half connection and measured battery states.
+      Enable on the dongle and both halves; leave disabled on settings-reset images.
+
+if ZMK_DISPLAY && ZMK_SPLIT_ROLE_CENTRAL
+
+config CORNIX_OLED_NORMAL_CONTRAST
+    int "Cornix OLED normal contrast"
+    range 1 255
+    default 128
+    help
+      Panel contrast command value, not a measured brightness percentage.
+
+config CORNIX_OLED_BLANK_AFTER_SECONDS
+    int "Cornix OLED blank timeout in seconds"
+    range 1 86400
+    default 1800
+    help
+      Time since actual key or encoder activity before blanking the panel.
+      Battery and connection updates do not renew this deadline.
+
+config CORNIX_OLED_DIM
+    bool "Dim the Cornix OLED before blanking"
+    default n
+
+config CORNIX_OLED_DIM_AFTER_SECONDS
+    int "Cornix OLED dim timeout in seconds"
+    depends on CORNIX_OLED_DIM
+    range 1 86400
+    default 120
+    help
+      Must be shorter than CORNIX_OLED_BLANK_AFTER_SECONDS.
+
+config CORNIX_OLED_DIM_CONTRAST
+    int "Cornix OLED idle contrast"
+    depends on CORNIX_OLED_DIM
+    range 0 255
+    default 32
+    help
+      Must be lower than CORNIX_OLED_NORMAL_CONTRAST. These controller values
+      do not specify a measured luminance ratio or power saving.
+
+config CORNIX_OLED_SHIFT
+    bool "Shift the Cornix OLED content by one pixel"
+    default n
+    help
+      Reserve a one-pixel border and cycle small integer content offsets.
+      Uses the existing display work queue and pauses while the panel is off.
+
+config CORNIX_OLED_SHIFT_INTERVAL_SECONDS
+    int "Cornix OLED shift interval in seconds"
+    depends on CORNIX_OLED_SHIFT
+    range 30 3600
+    default 120
+
+endif
