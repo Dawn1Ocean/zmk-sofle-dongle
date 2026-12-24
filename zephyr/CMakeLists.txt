@@ -28,6 +28,7 @@ endif()
 
 # The Cornix status strip is SPI3's only user. Suspend it with the LED rail so
 # nrfx performs the nRF52840 anomaly 195 cleanup after the last indicator frame.
+# A successful battery sample also updates the strip's private validity cache.
 if(CONFIG_RGBLED_WIDGET_WS2812 AND CONFIG_ZMK_SPLIT AND
    NOT CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND
    (CONFIG_BOARD_CORNIX_PH_LEFT OR CONFIG_BOARD_CORNIX_RIGHT))
@@ -35,10 +36,11 @@ if(CONFIG_RGBLED_WIDGET_WS2812 AND CONFIG_ZMK_SPLIT AND
   execute_process(
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_rgbled_spi_pm.py"
             "${APPLICATION_SOURCE_DIR}/../../zmk-rgbled-widget/src/widget.c"
+            "${APPLICATION_SOURCE_DIR}/src/battery.c"
     RESULT_VARIABLE rgbled_spi_pm_patch_result
   )
   if(NOT rgbled_spi_pm_patch_result EQUAL 0)
-    message(FATAL_ERROR "Cornix RGB SPI power patch failed; review the pinned LED module.")
+    message(FATAL_ERROR "Cornix RGB power/battery patch failed; review the pinned LED/core sources.")
   endif()
 endif()
 

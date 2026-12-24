@@ -16,6 +16,9 @@ struct cornix_half_status_snapshot {
 };
 
 /* Called only by the checked Central BLE patch, never by key-processing code. */
-void cornix_half_status_link(uint8_t source, bool connected);
+/* Returns a nonzero token for this slot's current link, or zero when disconnected. */
+uint32_t cornix_half_status_link(uint8_t source, bool connected);
+/* A successful relay CCC subscription on the current, encrypted connection. */
+void cornix_half_status_relay_ready(uint8_t source, uint32_t link_cookie);
 void cornix_half_status_battery(uint8_t source, uint8_t level);
 void cornix_half_status_snapshot(struct cornix_half_status_snapshot *snapshot);

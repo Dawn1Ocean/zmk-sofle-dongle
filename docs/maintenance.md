@@ -29,7 +29,8 @@
 
 - Enable `CORNIX_HALF_STATUS` on the normal dongle and both normal peripheral targets. It defaults off and is not enabled for either settings-reset image. This update requires flashing all three normal images; no settings reset or re-pairing is intentionally required.
 - The left and right builds report their explicit board roles over the existing split relay. Bluetooth address-slot indices are never treated as left/right labels. A versioned request/reply and session cookie prevent old queued replies from identifying a new connection.
-- Identity queries run only after connection changes, on the existing low-priority work queue. At most six attempts are made, after approximately 1, 3, 7, 15, 31, and 63 seconds, stopping when all connected halves are identified. There is no identity heartbeat, extra ADC polling, or key-processing wait. The peripheral low-priority stack is 1536 bytes to cover the reply and existing relay serialization.
+- The initial identity round runs after connection changes on the existing low-priority work queue. At most six attempts are made, after approximately 1, 3, 7, 15, 31, and 63 seconds, stopping when all connected halves are identified. If that round has already exhausted its attempts when a still-unknown peer's relay subscription becomes ready, that peer can trigger one additional bounded round. A successful CCC subscription and encrypted current connection are required; a discovered value handle alone is insufficient. Early or repeated ready notifications do not reset an active round. Pending recovery work is checked against the connection cookie, and disconnect clears that peer's ready state.
+- There is no identity heartbeat, extra ADC polling, or key-processing wait. Each peer contributes at most one ready-triggered recovery opportunity per connection; old firmware that cannot answer identity queries still reaches a finite stop. The peripheral low-priority stack remains 1536 bytes to cover the reply and existing relay serialization.
 - The checked hooks in `zephyr/patch_half_status.py` read real BAS notifications and initial reads separately from the upstream synthetic disconnect value of zero. The existing battery reporting cadence is unchanged. Disconnect clears the cached measurement; reconnect requires fresh identity and battery data.
 - The OLED keeps its three-row battery area, labeled `D`, `L`, and `R`. An identified connected half shows its percentage, including a real `0%`; `--%` means its battery has not yet been read; `OFF` means that side is absent and no unidentified connected peer could be it; `?` means identity is still unknown; `ERR` means two connected devices claim the same side.
 - At 15% or below, a half's row adds `!` and static inverse text. The warning clears at 18% or above to avoid repeated threshold changes. Status updates neither restart the 30-minute OLED inactivity timer nor wake a blanked screen. The existing output, modifiers, lock indicators, cat animation, and stable-ID layer-name patch remain in place.
@@ -44,6 +45,28 @@ cc -std=c11 -Wall -Wextra -Werror -Izephyr/include zephyr/cornix_half_state.c te
 
 These checks cover reversed connection order, unknown identity, measured zero, disconnect/reconnect, stale replies, role conflicts, slot reuse, invalid data, and warning thresholds. They do not measure physical radio latency or battery life.
 
+## Automated regression and firmware checks
+
+- `.github/workflows/build.yml` runs host regression tests before the existing five-target build. A failed regression job blocks the build. The successful build is followed by UF2 artifact validation; reports are uploaded separately from the `firmware` artifact.
+- The reusable ZMK workflow and the directly invoked checkout, Python and artifact actions are pinned to reviewed commit SHAs. `config/west.yml`, the board build matrix and all device configuration remain unchanged. The reusable workflow still owns its build container; review the resulting SDK/container identity when maintaining build dependencies.
+- `scripts/run_regression.py` verifies `scripts/regression-fixtures.json` against the fixed repositories and commits in `config/west.yml`. It fetches the four reviewed upstream files through the GitHub Contents API, verifies their reported metadata and Git blob identity, and writes the decoded bytes without newline normalization. A source mismatch fails before tests execute.
+- The runner compiles/runs the pure half-state model, then runs each `tests/test_*.py` once. OLED, RGB and identity suites receive their explicitly declared upstream fixtures. Missing required suites fail instead of being silently skipped. Optional `--fixture-dir DIR` requires an identical `fixtures.json` and verifies every file's bytes, enabling the same checks offline.
+- `scripts/validate_uf2.py` requires the exact three normal and two reset filenames from the current matrix. It checks each UF2's framing, payloads, sequence, non-overlapping addresses and nRF52840 family. Normal images must start at `0x1000` and stay below `0xD4000`. This checks image format and addresses; it does not infer runtime reset behavior from file bytes. Final configuration review still verifies normal images do not enable settings reset.
+- Test and artifact reports record pass/fail status. Normal firmware delivery packages include only the three normal UF2 files; reset images remain separate. This maintenance work adds no device-side periodic work, display page or key assignment.
+
+Run all host checks from the repository root:
+
+```sh
+python3 -m pip install -r scripts/requirements-ci.txt
+python3 scripts/run_regression.py --report regression_report.json
+```
+
+Validate an extracted Actions firmware artifact with:
+
+```sh
+python3 scripts/validate_uf2.py /path/to/extracted-firmware --report uf2_validation_report.json
+```
+
 ## Idle power fixes
 
 - The normal Cornix peripheral targets apply `zephyr/patch_rgbled_spi_pm.py` to the pinned RGB widget. SPI3 is used only by the two WS2812 indicators. Its PM suspend/resume operations are serialized with strip writes by the existing widget mutex. When the LED power rail is switched off, suspend the SPI controller as well; resume it before the next frame. Preserve the indicator colors, debounce, BLE parameters, sleep settings, and saved keymap.
@@ -51,8 +74,15 @@ These checks cover reversed connection order, unknown identity, measured zero, d
 - The SPI change applies only to normal left/right Cornix builds with the WS2812 widget. The dongle and settings-reset targets do not receive it. Handle failed power or PM transitions without recording a false success or issuing a frame through a controller that could not resume.
 - The dongle applies `zephyr/patch_display_pause.py` to the pinned display core. `zephyr/oled_idle.c` uses the resulting API on the display work queue: after successful 30-minute blanking, stop the display tick and ignore a tick already queued before the stop. After successful unblanking, restore the normal tick. LVGL animation handling runs from this tick; this configuration has no separate LVGL flush thread.
 - Only actual key/encoder activity renews the OLED deadline. Battery, connection, and identity updates still update cached widget state without waking the screen. Check the latest activity timestamp before blanking so a queued timeout cannot override recent input. Failed display transitions remain retryable.
-- Both patches require the reviewed upstream source and verify already-patched content. If the core or RGB revision changes, re-review the power transitions rather than weakening these checks. Keep these changes separate from future LED battery-display cleanup or battery-percentage smoothing.
+- Both patches require the reviewed upstream source and verify already-patched content. If the core or RGB revision changes, re-review the power transitions rather than weakening these checks. OLED percentage reporting remains separate from the LED's private display filtering.
 - Validation must cover normal power-off/wake, already-active/suspended devices, failed PM and display operations, and queued display ticks. Build all three normal images, confirm the configuration and flash partitions remain unchanged, and verify UF2 addresses before delivery. These checks do not establish a measured current reduction or a battery-life increase on physical hardware.
+
+## LED battery validity and private filtering
+
+- A normal Cornix peripheral records a successful, in-range battery sample in the LED widget's private atomic cache. The cache starts as unknown; zero is a valid percentage. The checked hook runs after the existing sensor fetch and channel read, including the first successful zero sample for which the core emits no percentage-change event.
+- The hook performs no LED writes, scheduling, ADC requests, settings writes or Bluetooth traffic. Core battery state, BAS updates, battery-history events and the existing sampling/idle timers retain their original behavior. Idle or sleeping LEDs are not awakened by this cache update.
+- The LED's existing display paths use the valid cached percentage, including zero. Startup retry and unknown indication apply only while no valid sample exists. The low-battery notification filter keeps its EMA in private data and never changes the shared battery event; a real zero is not hidden by an older smoothed percentage.
+- The same checked patch script validates the pinned RGB widget and core battery source before writing either. Keep its CMake invocation supplied with both paths and review both files together when updating the pinned core or RGB module.
 
 ## Base defaults synchronized with the saved layout
 

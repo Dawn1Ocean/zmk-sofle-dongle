@@ -1,7 +1,7 @@
 """Guarded patch and compiled lifecycle tests for the pinned RGB widget.
 
-Run: python tests/test_rgbled_spi_pm.py /path/to/pinned/upstream/widget.c
-The upstream file is supplied explicitly; tests never fetch or vendor it.
+Run: python tests/test_rgbled_spi_pm.py /path/to/widget.c /path/to/core/battery.c
+The upstream files are supplied explicitly; tests never fetch or vendor them.
 """
 
 import importlib.util
@@ -42,6 +42,11 @@ class RgbSpiPmTests(unittest.TestCase):
         if blob != "8cb1abe2aeba0e16d4d8f53cebc53d3309f2918e":
             raise AssertionError("Fixture does not match the pinned Git blob byte for byte")
         cls.source = raw.decode("utf-8")
+        core = CORE_UPSTREAM.read_bytes()
+        core_blob = sha1(b"blob " + str(len(core)).encode() + b"\0" + core).hexdigest()
+        if core_blob != "811baf8e9bd9a10e5f6c18f2b1b4e09d8eceb3e4":
+            raise AssertionError("Core fixture does not match the pinned Git blob byte for byte")
+        cls.core_source = core.decode("utf-8")
         cls.patched = patch.patch_widget(cls.source)
 
     def test_round_trip_is_idempotent(self):
@@ -64,22 +69,45 @@ class RgbSpiPmTests(unittest.TestCase):
     def test_cli_does_not_write_rejected_input(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "widget.c"
+            core = Path(temp) / "battery.c"
             changed = self.source + "\n/* local change */\n"
             target.write_text(changed)
-            result = subprocess.run([sys.executable, str(PATCH), str(target)], capture_output=True)
+            core.write_text(self.core_source)
+            result = subprocess.run([sys.executable, str(PATCH), str(target), str(core)], capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(target.read_text(), changed)
+            self.assertEqual(core.read_text(), self.core_source)
+
+    def test_rejected_core_does_not_partially_patch_widget(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "widget.c"
+            core = Path(temp) / "battery.c"
+            target.write_text(self.source)
+            changed = self.core_source + "\n/* local change */\n"
+            core.write_text(changed)
+            result = subprocess.run([sys.executable, str(PATCH), str(target), str(core)], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(target.read_text(), self.source)
+            self.assertEqual(core.read_text(), changed)
+
+    def test_verified_build59_spi_patch_can_upgrade(self):
+        previous = patch._replace_checked(self.source, patch.SPI_CHANGES, "Build 59")
+        self.assertNotIn(patch.BATTERY_MARKER, previous)
+        self.assertEqual(patch.patch_widget(previous), self.patched)
 
     def test_cli_second_pass_preserves_bytes(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "widget.c"
+            core = Path(temp) / "battery.c"
             target.write_text(self.source)
+            core.write_text(self.core_source)
             for _ in range(2):
                 result = subprocess.run(
-                    [sys.executable, str(PATCH), str(target)], check=True, capture_output=True, text=True
+                    [sys.executable, str(PATCH), str(target), str(core)], check=True, capture_output=True, text=True
                 )
                 self.assertIn("Cornix RGB SPI power-management hooks verified", result.stdout)
                 self.assertEqual(target.read_text(), self.patched)
+                self.assertEqual(core.read_text(), patch.patch_core_battery(self.core_source))
 
     def test_real_c_lifecycle_and_faults(self):
         declarations = [
@@ -113,7 +141,8 @@ class RgbSpiPmTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: test_rgbled_spi_pm.py PATH_TO_PINNED_UPSTREAM_WIDGET_C")
+    if len(sys.argv) != 3:
+        sys.exit("Usage: test_rgbled_spi_pm.py PATH_TO_PINNED_WIDGET_C PATH_TO_PINNED_CORE_BATTERY_C")
+    CORE_UPSTREAM = Path(sys.argv.pop())
     UPSTREAM = Path(sys.argv.pop())
     unittest.main(verbosity=2)

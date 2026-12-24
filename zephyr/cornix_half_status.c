@@ -29,6 +29,11 @@ static struct k_spinlock status_lock;
 static struct cornix_half_model model = {.cookie = 1};
 static uint8_t query_attempts;
 static uint32_t query_cookie;
+/* Ready is edge-triggered once per link. A queued recovery also carries the
+ * current session cookie, so disconnects/slot reuse cannot revive old work. */
+static bool relay_ready[CORNIX_HALF_COUNT];
+static uint32_t link_cookie[CORNIX_HALF_COUNT];
+static uint32_t recovery_cookie[CORNIX_HALF_COUNT];
 static bool dongle_battery_known;
 static uint8_t dongle_battery;
 
@@ -52,22 +57,75 @@ static void restart_queries(struct k_work *work) {
 }
 static K_WORK_DEFINE(query_restart_work, restart_queries);
 
+static void recover_queries(struct k_work *work) {
+    k_spinlock_key_t key = k_spin_lock(&status_lock);
+    bool pending = false;
+    for (unsigned int source = 0; source < CORNIX_HALF_COUNT; source++) {
+        if (recovery_cookie[source] == model.cookie && relay_ready[source] &&
+            model.sources[source].connected &&
+            model.sources[source].role == CORNIX_HALF_UNKNOWN) {
+            pending = true;
+        }
+        recovery_cookie[source] = 0;
+    }
+    /* A link restart or another ready peer may already have started a round. */
+    bool restart = pending && query_cookie == model.cookie &&
+                   query_attempts >= CORNIX_ROLE_QUERY_ATTEMPTS;
+    if (restart) {
+        query_attempts = 0;
+    }
+    k_spin_unlock(&status_lock, key);
+    if (restart) {
+        k_work_reschedule_for_queue(zmk_workqueue_lowprio_work_q(), &query_work, K_SECONDS(1));
+    }
+}
+static K_WORK_DEFINE(query_recovery_work, recover_queries);
+
+void cornix_half_status_relay_ready(uint8_t source, uint32_t cookie) {
+    k_spinlock_key_t key = k_spin_lock(&status_lock);
+    if (source >= CORNIX_HALF_COUNT || !model.sources[source].connected || cookie == 0 ||
+        cookie != link_cookie[source] || relay_ready[source]) {
+        k_spin_unlock(&status_lock, key);
+        return;
+    }
+    relay_ready[source] = true;
+    /* Capture eligibility at the actual ready event, not when queued work
+     * eventually runs. Early ready must leave the original backoff untouched. */
+    bool recover = model.sources[source].role == CORNIX_HALF_UNKNOWN &&
+                   query_cookie == model.cookie &&
+                   query_attempts >= CORNIX_ROLE_QUERY_ATTEMPTS;
+    if (recover) {
+        recovery_cookie[source] = model.cookie;
+    }
+    k_spin_unlock(&status_lock, key);
+    if (recover) {
+        k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &query_recovery_work);
+    }
+}
+
 static void publish(void) {
     k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &publish_work);
 }
 
-void cornix_half_status_link(uint8_t source, bool connected) {
+uint32_t cornix_half_status_link(uint8_t source, bool connected) {
     k_spinlock_key_t key = k_spin_lock(&status_lock);
     bool changed = cornix_half_model_link(&model, source, connected);
+    if (changed) {
+        relay_ready[source] = false;
+        link_cookie[source] = connected ? model.cookie : 0;
+        recovery_cookie[source] = 0;
+    }
+    uint32_t cookie = source < CORNIX_HALF_COUNT ? link_cookie[source] : 0;
     k_spin_unlock(&status_lock, key);
     if (!changed) {
-        return;
+        return cookie;
     }
 
     publish();
     /* Serialize all timer operations on this queue. A stale callback cannot cancel
      * or replace a newer connection's first query. No timer operations in BT callbacks. */
     k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &query_restart_work);
+    return cookie;
 }
 
 void cornix_half_status_battery(uint8_t source, uint8_t level) {
