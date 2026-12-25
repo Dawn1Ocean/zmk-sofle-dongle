@@ -235,6 +235,17 @@ static void identify(unsigned source, uint32_t cookie, unsigned role) {
     zmk_event_t event = {.kind = 1, .payload = &reply};
     role_reply_listener(&event);
 }
+static void report_battery(unsigned source, uint32_t cookie, unsigned level) {
+    uint8_t data[6] = {1};
+    sys_put_le32(cookie, data + 1);
+    data[5] = (uint8_t)level;
+    struct zmk_relay_event_received report = {
+        .source = source, .event_name = "chb", .event_data = data, .event_data_size = sizeof(data),
+    };
+    zmk_event_t event = {.kind = 1, .payload = &report};
+    battery_report_listener(&event);
+}
+
 static void subscribe_ready(unsigned source) {
     struct peripheral_slot *slot = &peripherals[source];
     slot->conn->security = BT_SECURITY_L2;
@@ -350,7 +361,31 @@ int main(void) {
     peripherals[0].relay_event_subscribe_params.value_handle = 0;
     subscribe_ready(0); drain_work(); assert(!relay_ready[0] && !query_work.scheduled);
     puts("PASS no ready from handle/security alone or unknown sources");
-    puts("SUMMARY identity recovery lifecycle passed");
+    /* The OLED accepts only a session-bound measured sample, never the early BAS default read. */
+    reset_case(); connect_half(0, 0); drain_work();
+    uint32_t battery_cookie = model.cookie;
+    report_battery(0, battery_cookie, 100); drain_work();
+    assert(model.sources[0].battery_known && model.sources[0].battery == 100);
+    struct cornix_half_view battery_rows[CORNIX_HALF_COUNT];
+    cornix_half_model_view(&model, battery_rows);
+    assert(battery_rows[0].state == CORNIX_HALF_UNIDENTIFIED);
+    identify(0, battery_cookie, CORNIX_HALF_LEFT); drain_work();
+    cornix_half_model_view(&model, battery_rows);
+    assert(battery_rows[0].state == CORNIX_HALF_READY && battery_rows[0].battery == 100);
+    report_battery(0, battery_cookie, 0); drain_work();
+    cornix_half_model_view(&model, battery_rows);
+    assert(battery_rows[0].state == CORNIX_HALF_READY && battery_rows[0].battery == 0 &&
+           battery_rows[0].low);
+    report_battery(0, battery_cookie, 101); report_battery(0, battery_cookie + 1, 75);
+    drain_work();
+    assert(model.sources[0].battery == 0);
+    uint32_t stale_battery_cookie = model.cookie;
+    disconnect_half(0); connect_half(0, 2); drain_work();
+    report_battery(0, stale_battery_cookie, 82); drain_work();
+    assert(!model.sources[0].battery_known);
+    puts("PASS measured battery relay, 100%, true zero, invalid level and stale session");
+
+    puts("SUMMARY identity recovery and battery lifecycle passed");
     return 0;
 }
 '''

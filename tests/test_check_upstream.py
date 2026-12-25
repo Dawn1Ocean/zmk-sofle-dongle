@@ -63,7 +63,7 @@ class UpstreamCheckTests(unittest.TestCase):
 
     def assert_all_patches_pass(self, report):
         self.assertEqual(report["patch_application"], "passed", report)
-        self.assertEqual(len(report["patches"]), 7)
+        self.assertEqual(len(report["patches"]), 8)
         self.assertEqual({name for item in report["patches"] for name in item["targets"]},
                          set(self.baseline))
         for item in report["patches"]:

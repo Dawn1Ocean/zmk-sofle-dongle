@@ -1,6 +1,6 @@
 """Check Cornix patches on fixed or candidate upstream files without changing them.
 
-The default checks all ten reviewed files and applies all seven local patches
+The default checks all ten reviewed files and applies all eight local patches
 twice inside a temporary west-shaped workspace. Candidate checks only inspect
 the indexed files; a new dependency revision always needs human review and a
 full firmware build, even if its patch targets are unchanged.
@@ -43,8 +43,8 @@ def safe_relative(value):
 def load_index(root, lock):
     index = json.loads((root / "scripts/patch-manifest.json").read_text())
     patches = index.get("patches", [])
-    if index.get("version") != 1 or len(patches) != 7 or len(lock["files"]) != 10:
-        raise ValueError("Expected the reviewed seven-patch, ten-file index")
+    if index.get("version") != 1 or len(patches) != 8 or len(lock["files"]) != 10:
+        raise ValueError("Expected the reviewed eight-patch, ten-file index")
     files = {entry["name"]: entry for entry in lock["files"]}
     if len(files) != 10:
         raise ValueError("Fixture names must be unique")
@@ -57,7 +57,7 @@ def load_index(root, lock):
         if path in paths:
             raise ValueError("Duplicate upstream target path")
         paths.add(path)
-    if [item.get("order") for item in patches] != list(range(1, 8)):
+    if [item.get("order") for item in patches] != list(range(1, 9)):
         raise ValueError("Patch index must list unique consecutive application order")
     expected_scripts = {str(path.relative_to(root)) for path in (root / "zephyr").glob("patch_*.py")}
     actual_scripts = {item.get("script") for item in patches}

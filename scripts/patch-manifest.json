@@ -6,8 +6,12 @@
       "id": "split_scan_recovery",
       "order": 1,
       "script": "zephyr/patch_split_central.py",
-      "targets": ["central.c"],
-      "args": ["zmk/app/src/split/bluetooth/central.c"],
+      "targets": [
+        "central.c"
+      ],
+      "args": [
+        "zmk/app/src/split/bluetooth/central.c"
+      ],
       "depends_on": [],
       "purpose": "Recover failed split scans and release a peripheral slot after a failed scan stop.",
       "guards": "Exact source contexts and verification of every installed marker fragment.",
@@ -17,8 +21,12 @@
       "id": "display_pause",
       "order": 2,
       "script": "zephyr/patch_display_pause.py",
-      "targets": ["display_main.c"],
-      "args": ["zmk/app/src/display/main.c"],
+      "targets": [
+        "display_main.c"
+      ],
+      "args": [
+        "zmk/app/src/display/main.c"
+      ],
       "depends_on": [],
       "purpose": "Expose local display pause/resume hooks and ignore a display tick already queued before blanking.",
       "guards": "Complete original and patched source SHA256 plus exact contexts.",
@@ -28,8 +36,12 @@
       "id": "oled_layout",
       "order": 3,
       "script": "zephyr/patch_oled_layout.py",
-      "targets": ["custom_status_screen.c"],
-      "args": ["zmk-dongle-display/boards/shields/dongle_display/custom_status_screen.c"],
+      "targets": [
+        "custom_status_screen.c"
+      ],
+      "args": [
+        "zmk-dongle-display/boards/shields/dongle_display/custom_status_screen.c"
+      ],
       "depends_on": [],
       "purpose": "Place existing widgets in a one-pixel movement margin while preserving their sizes and visibility.",
       "guards": "Byte-exact original and patched SHA256; conditional feature-disabled layout is tested.",
@@ -39,8 +51,14 @@
       "id": "rgb_power_battery",
       "order": 4,
       "script": "zephyr/patch_rgbled_spi_pm.py",
-      "targets": ["rgb_widget.c", "battery.c"],
-      "args": ["zmk-rgbled-widget/src/widget.c", "zmk/app/src/battery.c"],
+      "targets": [
+        "rgb_widget.c",
+        "battery.c"
+      ],
+      "args": [
+        "zmk-rgbled-widget/src/widget.c",
+        "zmk/app/src/battery.c"
+      ],
       "depends_on": [],
       "purpose": "Suspend dedicated SPI3 with the LED rail; observe valid existing battery samples and isolate LED filtering from shared events.",
       "guards": "Full original-source SHA256 after reversing known edits; both files validated before either is written.",
@@ -50,8 +68,12 @@
       "id": "stable_layer_names",
       "order": 5,
       "script": "zephyr/patch_dongle_layer_order.py",
-      "targets": ["layer_status.c"],
-      "args": ["zmk-dongle-display/boards/shields/dongle_display/widgets/layer_status.c"],
+      "targets": [
+        "layer_status.c"
+      ],
+      "args": [
+        "zmk-dongle-display/boards/shields/dongle_display/widgets/layer_status.c"
+      ],
       "depends_on": [],
       "purpose": "Convert the active layer index to its stable ID before requesting its name after Studio reordering.",
       "guards": "Unique old/new lookup expression and the reviewed fixture bytes.",
@@ -61,21 +83,52 @@
       "id": "rpc_warnings",
       "order": 6,
       "script": "zephyr/patch_rpc_warnings.py",
-      "targets": ["event_manager.h", "studio_custom.h", "settings_rpc_handler.c"],
-      "args": ["zmk/app"],
+      "targets": [
+        "event_manager.h",
+        "studio_custom.h",
+        "settings_rpc_handler.c"
+      ],
+      "args": [
+        "zmk/app"
+      ],
       "depends_on": [],
       "purpose": "Provide the relay declaration and correct custom RPC sequence/return types in the selected dependencies.",
       "guards": "Exact replacement contexts, idempotence and complete reviewed fixtures.",
       "remove_when": "The selected core/settings RPC sources contain equivalent declarations and types and compile without these warnings; review each target independently."
     },
     {
-      "id": "half_identity_status",
+      "id": "battery_first_sample",
       "order": 7,
+      "script": "zephyr/patch_battery_initial_sample.py",
+      "targets": [
+        "battery.c"
+      ],
+      "args": [
+        "zmk/app/src/battery.c"
+      ],
+      "depends_on": [
+        "rgb_power_battery"
+      ],
+      "purpose": "Treat the first successful battery sensor sample as valid even at 0%, publish the first BAS value even when it equals the service default 100%, and relay the measured peripheral value only after a role session is known.",
+      "guards": "Exact pinned battery.c SHA256 for clean sources; when RGB patch is present, its reversible source marker and unique first-sample contexts; idempotent reverse validation.",
+      "remove_when": "Upstream emits an explicit first-sample-ready event and role/session-bound split battery report; retain true-zero and default-100 race tests."
+    },
+    {
+      "id": "half_identity_status",
+      "order": 8,
       "script": "zephyr/patch_half_status.py",
-      "targets": ["central.c", "battery_status.c"],
-      "args": ["zmk/app/src/split/bluetooth/central.c", "zmk-dongle-display/boards/shields/dongle_display/widgets/battery_status.c"],
-      "depends_on": ["split_scan_recovery"],
-      "purpose": "Connect local half identity and valid battery state to BLE events and install the D/L/R status widget.",
+      "targets": [
+        "central.c",
+        "battery_status.c"
+      ],
+      "args": [
+        "zmk/app/src/split/bluetooth/central.c",
+        "zmk-dongle-display/boards/shields/dongle_display/widgets/battery_status.c"
+      ],
+      "depends_on": [
+        "split_scan_recovery"
+      ],
+      "purpose": "Connect local half identity and session-bound measured battery reports to the authenticated relay and install the D/L/R status widget; BAS reads no longer determine the OLED's initial validity.",
       "guards": "Unique central hook contexts/marker contents; full original battery-widget hash; validate both targets before writing.",
       "remove_when": "Upstream exposes equivalent identity, subscription-readiness and measured-battery hooks plus a suitable widget extension; preserve reconnect/session tests and review upstream widget changes."
     }
