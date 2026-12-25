@@ -18,3 +18,5 @@ jobs:
       commit_message: "[Draw] ${{ github.event.head_commit.message }}"
       destination: "commit"
       fail_on_error: ${{ fromJSON(true) }}
+      # Keep drawing output reproducible; glyph assets are pinned separately above.
+      install_version: "0.23.0"

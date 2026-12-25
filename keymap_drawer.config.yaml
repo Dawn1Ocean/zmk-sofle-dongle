@@ -104,7 +104,8 @@ draw_config:
   glyph_urls:
     tabler: https://unpkg.com/@tabler/icons/icons/outline/{}.svg
     tablerf: https://unpkg.com/@tabler/icons/icons/filled/{}.svg
-    mdi: https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/master/svg/{}.svg
+    # Use a pinned jsDelivr mirror instead of raw.githubusercontent.com, which returned HTTP 503.
+    mdi: https://cdn.jsdelivr.net/gh/Templarian/MaterialDesign-SVG@9e04201d4557e729822fb57f62a316c3dea1d4a8/svg/{}.svg
     mdil: https://raw.githubusercontent.com/Pictogrammers/MaterialDesignLight/master/svg/{}.svg
     material: https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/{}/default/48px.svg
   use_local_cache: true
