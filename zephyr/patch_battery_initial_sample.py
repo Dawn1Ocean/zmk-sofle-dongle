@@ -65,6 +65,10 @@ def unpatch_battery(source: str) -> str:
         if source.count(new) != 1:
             raise ValueError("Cannot reverse the first-sample patch: context changed")
         source = source.replace(new, old, 1)
+    if RGB_MARKER in source:
+        if "cornix_rgbled_battery_sample" not in source:
+            raise ValueError("Reversing the first-sample patch did not restore the validated RGB hook")
+        return source
     if sha256(source.encode()).hexdigest() != UPSTREAM_SHA256:
         raise ValueError("Reversing the first-sample patch did not restore pinned battery.c")
     return source

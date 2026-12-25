@@ -23,6 +23,7 @@ class BatteryInitialSampleTests(unittest.TestCase):
         self.assertIn("cornix_half_status_local_battery_sample((uint8_t)state_of_charge.val1);", result)
         self.assertIn("state_of_charge.val1 >= 0 && state_of_charge.val1 <= 100", result)
         self.assertEqual(patch.patch_battery(result), result)
+        self.assertEqual(patch.unpatch_battery(result), self.source)
 
     def test_source_drift_fails_closed(self):
         with self.assertRaises(ValueError):
