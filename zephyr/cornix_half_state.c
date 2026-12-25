@@ -54,6 +54,14 @@ bool cornix_half_model_battery(struct cornix_half_model *model, uint8_t source, 
     return changed;
 }
 
+bool cornix_half_model_battery_session(struct cornix_half_model *model, uint8_t source,
+                                       uint32_t cookie, uint8_t level) {
+    if (cookie == 0 || cookie != model->cookie) {
+        return false;
+    }
+    return cornix_half_model_battery(model, source, level);
+}
+
 bool cornix_half_model_needs_role(const struct cornix_half_model *model) {
     for (unsigned int i = 0; i < CORNIX_HALF_COUNT; i++) {
         if (model->sources[i].connected && model->sources[i].role == CORNIX_HALF_UNKNOWN) {
