@@ -10,8 +10,10 @@
 #define CORNIX_ROLE_PROTOCOL_VERSION 1
 #define CORNIX_ROLE_QUERY_NAME "chq"
 #define CORNIX_ROLE_REPLY_NAME "chr"
+#define CORNIX_BATTERY_REPORT_NAME "chb"
 #define CORNIX_ROLE_QUERY_SIZE 5
 #define CORNIX_ROLE_REPLY_SIZE 6
+#define CORNIX_BATTERY_REPORT_SIZE 6
 #define CORNIX_ROLE_QUERY_ATTEMPTS 6
 
 enum cornix_half_role {
@@ -52,6 +54,10 @@ bool cornix_half_model_link(struct cornix_half_model *model, uint8_t source, boo
 bool cornix_half_model_role(struct cornix_half_model *model, uint8_t source, uint32_t cookie,
                            uint8_t role);
 bool cornix_half_model_battery(struct cornix_half_model *model, uint8_t source, uint8_t level);
+bool cornix_half_model_battery_session(struct cornix_half_model *model, uint8_t source,
+                                       uint32_t cookie, uint8_t level);
+/* Called only after a peripheral has completed a successful local sensor sample. */
+void cornix_half_status_local_battery_sample(uint8_t level);
 bool cornix_half_model_needs_role(const struct cornix_half_model *model);
 void cornix_half_model_view(const struct cornix_half_model *model,
                             struct cornix_half_view rows[CORNIX_HALF_COUNT]);

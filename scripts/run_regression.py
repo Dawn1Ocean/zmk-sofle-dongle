@@ -30,6 +30,8 @@ FIXTURE_TESTS = {
     "test_rgbled_spi_pm.py": ("rgb_widget.c", "battery.c"),
     "test_rgbled_battery.py": ("rgb_widget.c", "battery.c"),
     "test_half_status_recovery.py": ("--central-source", "central.c"),
+    "test_half_status_peripheral.py": (),
+    "test_battery_initial_sample.py": ("--battery-source", "battery.c"),
     "test_patch_compatibility.py": ("--fixture-dir", "."),
     "test_check_upstream.py": ("--fixture-dir", "."),
 }

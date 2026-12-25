@@ -80,6 +80,15 @@ endif()
 # collects measured BAS values and owns the OLED widget.
 if(CONFIG_CORNIX_HALF_STATUS)
   zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/include)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/patch_battery_initial_sample.py"
+            "${APPLICATION_SOURCE_DIR}/src/battery.c"
+    RESULT_VARIABLE battery_initial_sample_patch_result
+  )
+  if(NOT battery_initial_sample_patch_result EQUAL 0)
+    message(FATAL_ERROR "Battery initial-sample patch failed; review the pinned ZMK battery source.")
+  endif()
   target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/cornix_half_status.c)
   if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     target_sources(app PRIVATE ${CMAKE_CURRENT_LIST_DIR}/cornix_half_state.c)

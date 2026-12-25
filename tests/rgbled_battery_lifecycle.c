@@ -65,6 +65,7 @@ static int led_msgq, queued, indications, fetches, channel_reads, raised, bas_wr
 static int fetch_error, read_error;
 static int32_t sampled;
 static uint8_t last_state_of_charge, bas_level, last_event, last_color, queued_color;
+static bool battery_state_initialized;
 static uint16_t last_duration;
 static bool last_persistent;
 static struct animation_state last_pattern;
@@ -124,7 +125,7 @@ static void reset(void) {
     initialized = true; usb_powered = false;
     queued = indications = fetches = channel_reads = raised = bas_writes = 0;
     fetch_error = read_error = sampled = 0;
-    last_state_of_charge = 0; bas_level = 100;
+    last_state_of_charge = 0; battery_state_initialized = false; bas_level = 100;
     last_event = last_color = queued_color = 255;
 }
 
@@ -143,9 +144,9 @@ int main(void) {
     assert(last_color == CONFIG_RGBLED_WIDGET_BATTERY_COLOR_MISSING && last_pattern.type == ANIM_BLINK);
     assert(fetches == 0 && channel_reads == 0);
 
-    /* 2. Initial successful 0 has no core change event, but the LED getter becomes valid. */
+    /* 2. The first successful 0 is a real measurement and raises the core event. */
     sampled = 0; assert(zmk_battery_update(&battery_device) == 0);
-    assert(raised == 0 && fetches == 1 && channel_reads == 1 && bas_level == 0);
+    assert(raised == 1 && last_event == 0 && fetches == 1 && channel_reads == 1 && bas_level == 0);
     assert(get_local_battery_level() == 0);
     indicate_battery();
     assert(last_color == CONFIG_RGBLED_WIDGET_BATTERY_COLOR_CRITICAL && last_pattern.type == ANIM_PULSE);

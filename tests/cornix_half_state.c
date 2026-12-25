@@ -26,8 +26,12 @@ int main(void) {
     assert(rows[0].state == CORNIX_HALF_OFFLINE);
     assert(rows[1].state == CORNIX_HALF_WAIT_BATTERY);
 
+    /* A measured battery report must match the current connection/session cookie. */
+    uint32_t valid_cookie = model.cookie;
+    assert(!cornix_half_model_battery_session(&model, 0, valid_cookie + 1, 90));
+    assert(cornix_half_model_battery_session(&model, 0, valid_cookie, 0));
+
     /* Actual BAS zero remains a measured, low battery, never OFF. */
-    assert(cornix_half_model_battery(&model, 0, 0));
     view(&model);
     assert(rows[1].state == CORNIX_HALF_READY);
     assert(rows[1].battery == 0 && rows[1].low);
@@ -47,6 +51,7 @@ int main(void) {
     uint32_t old_cookie = model.cookie;
     assert(cornix_half_model_link(&model, 0, false));
     assert(!cornix_half_model_battery(&model, 0, 0));
+    assert(!cornix_half_model_battery_session(&model, 0, old_cookie, 50));
     assert(!cornix_half_model_role(&model, 0, old_cookie, CORNIX_HALF_RIGHT));
     view(&model);
     assert(rows[1].state == CORNIX_HALF_OFFLINE && !rows[1].low);

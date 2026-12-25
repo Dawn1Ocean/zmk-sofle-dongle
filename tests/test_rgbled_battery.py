@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("rgb_patch", ROOT / "zephyr" / "patch_rgbled_spi_pm.py")
 patch = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(patch)
+battery_spec = importlib.util.spec_from_file_location("battery_initial_patch", ROOT / "zephyr" / "patch_battery_initial_sample.py")
+battery_patch = importlib.util.module_from_spec(battery_spec)
+battery_spec.loader.exec_module(battery_patch)
 
 
 def read_blob(path, expected):
@@ -44,11 +47,12 @@ class LedBatteryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.core = read_blob(CORE, "811baf8e9bd9a10e5f6c18f2b1b4e09d8eceb3e4")
         cls.widget = read_blob(WIDGET, "8cb1abe2aeba0e16d4d8f53cebc53d3309f2918e")
-        cls.patched_core = patch.patch_core_battery(cls.core)
+        cls.patched_core = battery_patch.patch_battery(patch.patch_core_battery(cls.core))
         cls.patched_widget = patch.patch_widget(cls.widget)
 
     def test_core_hook_is_idempotent_and_rejects_drift(self):
         self.assertEqual(patch.patch_core_battery(self.patched_core), self.patched_core)
+        self.assertEqual(battery_patch.patch_battery(self.patched_core), self.patched_core)
         with self.assertRaises(ValueError):
             patch.patch_core_battery(self.core + "\n")
         with self.assertRaises(ValueError):
