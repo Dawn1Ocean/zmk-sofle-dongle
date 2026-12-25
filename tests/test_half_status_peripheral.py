@@ -78,13 +78,15 @@ static const struct zmk_relay_event_received *as_zmk_relay_event_received(const 
 }
 struct zmk_split_transport_peripheral_event {
     int type;
-    struct {
-        char event_type[4];
-        struct { uint8_t sequence, event_type_size, event_data_size; } header;
-        uint8_t event_data[128];
-    } relay_event;
+    union {
+        struct {
+            struct { uint8_t sequence, event_data_size, event_type_size; } header;
+            char event_type[5];
+            uint8_t event_data[128];
+        } relay_event;
+    } data;
 };
-#define ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_RELAY_EVENT 1
+#define ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_RELAY_EVENT 5
 static struct zmk_split_transport_peripheral_event sent[16];
 static unsigned sent_count;
 static int zmk_split_peripheral_report_event(const struct zmk_split_transport_peripheral_event *e) {
@@ -106,9 +108,10 @@ int main(void) {
     query(0x11223344);
     drain_work();
     assert(sent_count == 2);
-    assert(strcmp(sent[0].relay_event.event_type, CORNIX_ROLE_REPLY_NAME) == 0);
-    assert(sent[0].relay_event.header.event_data_size == CORNIX_ROLE_REPLY_SIZE);
-    assert(sys_get_le32(&sent[0].relay_event.event_data[2]) == 0x11223344);
+    assert(strcmp(sent[0].data.relay_event.event_type, CORNIX_ROLE_REPLY_NAME) == 0);
+    assert(sent[0].type == ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_RELAY_EVENT);
+    assert(sent[0].data.relay_event.header.event_data_size == CORNIX_ROLE_REPLY_SIZE);
+    assert(sys_get_le32(&sent[0].data.relay_event.event_data[2]) == 0x11223344);
     assert(strcmp(sent[1].relay_event.event_type, CORNIX_BATTERY_REPORT_NAME) == 0);
     assert(sent[1].relay_event.header.event_data_size == CORNIX_BATTERY_REPORT_SIZE);
     assert(sys_get_le32(&sent[1].relay_event.event_data[1]) == 0x11223344);
