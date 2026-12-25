@@ -1,7 +1,7 @@
 # Sofle upstream maintenance
 Use main for this Sofle only. Keep the Cornix maintenance branch independent.
 Create future sofle/upgrade branches from main and target main via PR. The workflow
-checks the GitHub merge commit, all seven local patches over nine exact upstream
+checks the GitHub merge commit, all eight local patches over ten exact upstream
 files, host regressions, four firmware targets and UF2 validation.
 Review source revisions, run scripts/check_upstream.py --candidate PROJECT=SHA
 before changing a pin, and review all candidate changes even when the patches

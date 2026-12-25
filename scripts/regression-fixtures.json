@@ -11,6 +11,15 @@
       "size": 4991
     },
     {
+      "name": "battery.c",
+      "project": "zmk",
+      "repository": "cormoran/zmk",
+      "revision": "e5c9b6915b56801193e359dd9bad4a167ce0d1b8",
+      "path": "app/src/battery.c",
+      "blob_sha": "811baf8e9bd9a10e5f6c18f2b1b4e09d8eceb3e4",
+      "size": 5374
+    },
+    {
       "name": "central.c",
       "project": "zmk",
       "repository": "cormoran/zmk",

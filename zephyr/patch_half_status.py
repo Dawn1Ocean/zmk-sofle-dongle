@@ -1,4 +1,4 @@
-"""Checked, local hooks for the pinned Cornix BLE central and battery widget."""
+"""Checked identity hooks for the pinned BLE central and battery widget; measured battery is relayed only after a successful peripheral sample."""
 
 from hashlib import sha256
 from pathlib import Path
@@ -112,20 +112,6 @@ CHANGES = [
         "        cornix_relay_report_ready(conn);\n"
         "    }\n"
         "#endif",
-    ),
-    (
-        '    LOG_DBG("[BATTERY LEVEL NOTIFICATION] data %p length %u", data, length);\n'
-        "    uint8_t battery_level = ((uint8_t *)data)[0];",
-        '    LOG_DBG("[BATTERY LEVEL NOTIFICATION] data %p length %u", data, length);\n'
-        "    uint8_t battery_level = ((uint8_t *)data)[0];\n"
-        "    cornix_half_status_battery(peripheral_slot_index_for_conn(conn), battery_level);",
-    ),
-    (
-        "    uint8_t battery_level = ((uint8_t *)data)[0];\n\n"
-        '    LOG_DBG("Battery level: %u", battery_level);',
-        "    uint8_t battery_level = ((uint8_t *)data)[0];\n"
-        "    cornix_half_status_battery(peripheral_slot_index_for_conn(conn), battery_level);\n\n"
-        '    LOG_DBG("Battery level: %u", battery_level);',
     ),
 ]
 

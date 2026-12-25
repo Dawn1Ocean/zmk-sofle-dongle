@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* Connection-time role handshake. Battery traffic remains the existing BLE BAS traffic. */
+/* Connection-time role and measured battery reports use the authenticated split relay. */
 #include <errno.h>
 #include <string.h>
 #include <zephyr/kernel.h>
@@ -13,6 +13,7 @@
 BUILD_ASSERT(IS_ENABLED(CONFIG_ZMK_SPLIT_RELAY_EVENT), "Cornix half status requires split relay");
 BUILD_ASSERT(CONFIG_ZMK_SPLIT_RELAY_EVENT_TYPE_NAME_LEN >= 3, "Role tag must fit");
 BUILD_ASSERT(CONFIG_ZMK_SPLIT_RELAY_EVENT_DATA_LEN >= CORNIX_ROLE_REPLY_SIZE, "Role payload must fit");
+BUILD_ASSERT(CONFIG_ZMK_SPLIT_RELAY_EVENT_DATA_LEN >= CORNIX_BATTERY_REPORT_SIZE, "Battery payload must fit");
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 
@@ -128,15 +129,6 @@ uint32_t cornix_half_status_link(uint8_t source, bool connected) {
     return cookie;
 }
 
-void cornix_half_status_battery(uint8_t source, uint8_t level) {
-    k_spinlock_key_t key = k_spin_lock(&status_lock);
-    bool changed = cornix_half_model_battery(&model, source, level);
-    k_spin_unlock(&status_lock, key);
-    if (changed) {
-        publish();
-    }
-}
-
 void cornix_half_status_snapshot(struct cornix_half_status_snapshot *snapshot) {
     k_spinlock_key_t key = k_spin_lock(&status_lock);
     cornix_half_model_view(&model, snapshot->halves);
@@ -198,6 +190,28 @@ static int role_reply_listener(const zmk_event_t *eh) {
 ZMK_LISTENER(cornix_role_reply, role_reply_listener);
 ZMK_SUBSCRIPTION(cornix_role_reply, zmk_relay_event_received);
 
+static int battery_report_listener(const zmk_event_t *eh) {
+    const struct zmk_relay_event_received *ev = as_zmk_relay_event_received(eh);
+    if (ev == NULL || strcmp(ev->event_name, CORNIX_BATTERY_REPORT_NAME) != 0) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+    if (ev->event_data_size != CORNIX_BATTERY_REPORT_SIZE ||
+        ev->event_data[0] != CORNIX_ROLE_PROTOCOL_VERSION || ev->event_data[5] > 100) {
+        return ZMK_EV_EVENT_HANDLED;
+    }
+
+    k_spinlock_key_t key = k_spin_lock(&status_lock);
+    bool changed = cornix_half_model_battery_session(
+        &model, ev->source, sys_get_le32(&ev->event_data[1]), ev->event_data[5]);
+    k_spin_unlock(&status_lock, key);
+    if (changed) {
+        publish();
+    }
+    return ZMK_EV_EVENT_HANDLED;
+}
+ZMK_LISTENER(cornix_battery_report, battery_report_listener);
+ZMK_SUBSCRIPTION(cornix_battery_report, zmk_relay_event_received);
+
 static int local_battery_listener(const zmk_event_t *eh) {
     const struct zmk_battery_state_changed *ev = as_zmk_battery_state_changed(eh);
     if (ev == NULL || ev->state_of_charge > 100) {
@@ -243,6 +257,46 @@ SYS_INIT(cornix_status_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
 
 static struct k_spinlock reply_lock;
 static uint32_t reply_cookie;
+static bool battery_known;
+static uint8_t battery_level;
+
+static void send_battery_report(struct k_work *work) {
+    k_spinlock_key_t key = k_spin_lock(&reply_lock);
+    uint32_t cookie = reply_cookie;
+    bool known = battery_known;
+    uint8_t level = battery_level;
+    k_spin_unlock(&reply_lock, key);
+    if (cookie == 0 || !known) {
+        return;
+    }
+    struct zmk_split_transport_peripheral_event report = {
+        .type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_RELAY_EVENT,
+    };
+    memcpy(report.data.relay_event.event_type, CORNIX_BATTERY_REPORT_NAME,
+           sizeof(CORNIX_BATTERY_REPORT_NAME) - 1);
+    report.data.relay_event.header.event_type_size = sizeof(CORNIX_BATTERY_REPORT_NAME) - 1;
+    report.data.relay_event.header.event_data_size = CORNIX_BATTERY_REPORT_SIZE;
+    report.data.relay_event.event_data[0] = CORNIX_ROLE_PROTOCOL_VERSION;
+    sys_put_le32(cookie, &report.data.relay_event.event_data[1]);
+    report.data.relay_event.event_data[5] = level;
+    (void)zmk_split_peripheral_report_event(&report);
+}
+static K_WORK_DEFINE(battery_report_work, send_battery_report);
+
+void cornix_half_status_local_battery_sample(uint8_t level) {
+    if (level > 100) {
+        return;
+    }
+    k_spinlock_key_t key = k_spin_lock(&reply_lock);
+    bool changed = !battery_known || battery_level != level;
+    battery_known = true;
+    battery_level = level;
+    bool report = changed && reply_cookie != 0;
+    k_spin_unlock(&reply_lock, key);
+    if (report) {
+        k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &battery_report_work);
+    }
+}
 
 static void send_role_reply(struct k_work *work) {
     k_spinlock_key_t key = k_spin_lock(&reply_lock);
@@ -274,8 +328,14 @@ static int role_query_listener(const zmk_event_t *eh) {
         ev->event_data[0] == CORNIX_ROLE_PROTOCOL_VERSION) {
         k_spinlock_key_t key = k_spin_lock(&reply_lock);
         reply_cookie = sys_get_le32(&ev->event_data[1]);
+        bool battery_ready = battery_known;
         k_spin_unlock(&reply_lock, key);
-        k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &reply_work);
+        if (reply_cookie != 0) {
+            k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &reply_work);
+            if (battery_ready) {
+                k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &battery_report_work);
+            }
+        }
     }
     return ZMK_EV_EVENT_HANDLED;
 }
