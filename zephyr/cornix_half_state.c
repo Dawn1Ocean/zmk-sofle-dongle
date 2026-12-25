@@ -19,7 +19,10 @@ bool cornix_half_model_link(struct cornix_half_model *model, uint8_t source, boo
     half->low = false;
     /* Never carry a role or percentage into a different link session. */
     half->role = CORNIX_HALF_UNKNOWN;
-    if (++model->cookie == 0) {
+    /* Disconnect only invalidates that source (connected=false). Keep the
+     * remaining peer's session valid; a new connection advances the cookie
+     * and the role query refreshes every connected peer. */
+    if (connected && ++model->cookie == 0) {
         ++model->cookie;
     }
     return true;

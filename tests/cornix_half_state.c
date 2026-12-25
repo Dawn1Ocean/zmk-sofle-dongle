@@ -92,6 +92,18 @@ int main(void) {
     assert(rows[0].state == CORNIX_HALF_READY && rows[0].battery == 76);
     assert(rows[1].state == CORNIX_HALF_READY && rows[1].battery == 18);
 
+    /* A disconnect must not invalidate the other still-connected peer's battery session. */
+    uint32_t shared_cookie = model.cookie;
+    assert(cornix_half_model_link(&model, 1, false));
+    assert(model.cookie == shared_cookie);
+    assert(cornix_half_model_battery_session(&model, 0, shared_cookie, 77));
+    assert(!cornix_half_model_battery_session(&model, 1, shared_cookie, 77));
+    /* A new connection advances the generation and invalidates old reports from both links. */
+    assert(cornix_half_model_link(&model, 1, true));
+    assert(model.cookie != shared_cookie);
+    assert(!cornix_half_model_battery_session(&model, 0, shared_cookie, 88));
+    assert(cornix_half_model_battery_session(&model, 0, model.cookie, 88));
+
     /* A reused address slot must identify itself again; no saved side assumptions. */
     assert(cornix_half_model_link(&model, 1, false));
     assert(cornix_half_model_link(&model, 0, false));
