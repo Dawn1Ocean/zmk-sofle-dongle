@@ -23,6 +23,20 @@ class SofleBaseline(unittest.TestCase):
         self.assertEqual(re.findall(r'label\s*=\s*"([^"]+)"', source), BASE["layer_names"])
         self.assertIn(BASE["conditional_layers"], " ".join(source.split()))
 
+    def test_sleep_and_encoder_are_device_specific(self):
+        common = (ROOT / "config/eyelash_sofle.conf").read_text()
+        self.assertNotRegex(common, r"(?m)^CONFIG_ZMK_SLEEP=")
+        self.assertNotRegex(common, r"(?m)^CONFIG_EC11=")
+        shields = ROOT / "boards/shields/eyelash_sofle"
+        for side in ("central_dongle", "peripheral_left", "peripheral_right"):
+            conf = (shields / ("eyelash_sofle_" + side + ".conf")).read_text()
+            self.assertNotIn("CONFIG_WS2812_STRIP=y", conf)
+            self.assertIn("CONFIG_ZMK_SLEEP=" + ("n" if side == "central_dongle" else "y"), conf)
+            self.assertEqual("CONFIG_EC11=y" in conf, side == "peripheral_left")
+            self.assertIn("CONFIG_ZMK_BACKLIGHT_AUTO_OFF_IDLE=y", conf)
+            if side != "central_dongle":
+                self.assertIn("CONFIG_ZMK_USB=n", conf)
+
     def test_matrix_no_nosd_or_cornix(self):
         matrix = yaml.safe_load((ROOT / "build.yaml").read_text())["include"]
         self.assertEqual(len(matrix), 4)

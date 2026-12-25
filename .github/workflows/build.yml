@@ -29,7 +29,7 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - name: Verify Cornix branch and merge checkout
+      - name: Verify Sofle branch and merge checkout
         run: python scripts/check_ci_scope.py --report ci_context.json
       - name: Install preflight dependency
         run: python -m pip install --disable-pip-version-check -r scripts/requirements-ci.txt

@@ -50,6 +50,9 @@ lv_obj_t *cornix_oled_shift_create(lv_obj_t *screen) {
 
     lv_obj_t *content = lv_obj_create(screen);
     if (content == NULL) {
+        /* The legacy SH1106 overlay reports 129 columns but only 128 are visible.
+         * Even when allocation fails, align the static fallback within those columns. */
+        lv_obj_set_size(screen, OLED_WIDTH, OLED_HEIGHT);
         return screen;
     }
 
