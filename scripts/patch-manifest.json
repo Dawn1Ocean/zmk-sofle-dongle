@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "scope": "Sofle local patch inventory; temporary West-shaped workspace. Shared helpers retain the internal cornix_ namespace.",
+  "patches": [
+    {
+      "id": "split_scan_recovery",
+      "order": 1,
+      "script": "zephyr/patch_split_central.py",
+      "targets": [
+        "central.c"
+      ],
+      "args": [
+        "zmk/app/src/split/bluetooth/central.c"
+      ],
+      "depends_on": [],
+      "purpose": "Recover failed split scans and release a peripheral slot after a failed scan stop.",
+      "guards": "Exact source contexts and verification of every installed marker fragment.",
+      "remove_when": "The selected ZMK core handles the same failed scan, scan flag and slot cleanup paths; verify reconnect behavior before removing."
+    },
+    {
+      "id": "display_pause",
+      "order": 2,
+      "script": "zephyr/patch_display_pause.py",
+      "targets": [
+        "display_main.c"
+      ],
+      "args": [
+        "zmk/app/src/display/main.c"
+      ],
+      "depends_on": [],
+      "purpose": "Expose local display pause/resume hooks and ignore a display tick already queued before blanking.",
+      "guards": "Complete original and patched source SHA256 plus exact contexts.",
+      "remove_when": "The selected ZMK display API supports equivalent serialized pause/resume and queued-tick handling; move oled_idle.c to that API first."
+    },
+    {
+      "id": "oled_layout",
+      "order": 3,
+      "script": "zephyr/patch_oled_layout.py",
+      "targets": [
+        "custom_status_screen.c"
+      ],
+      "args": [
+        "zmk-dongle-display/boards/shields/dongle_display/custom_status_screen.c"
+      ],
+      "depends_on": [],
+      "purpose": "Place existing widgets in a one-pixel movement margin while preserving their sizes and visibility.",
+      "guards": "Byte-exact original and patched SHA256; conditional feature-disabled layout is tested.",
+      "remove_when": "The selected display module offers an equivalent content-parent/layout extension with safe bounds; port the local shift module and verify all positions."
+    },
+    {
+      "id": "native_rgb_spi_pm",
+      "order": 4,
+      "script": "zephyr/patch_sofle_rgb_pm.py",
+      "targets": [
+        "rgb_underglow.c"
+      ],
+      "args": [
+        "zmk/app/src/rgb_underglow.c"
+      ],
+      "depends_on": [],
+      "purpose": "Suspend the original Sofle WS2812 SPI3 bus when native underglow is off; resume before frames and reject stale off/tick work.",
+      "guards": "Exact original Git blob SHA, unique contexts, reversible idempotence, dedicated SPI3 DT assertion.",
+      "remove_when": "Native RGB/core and driver already correctly suspend/resume the dedicated bus and reject stale work; verify real hardware idle and wake."
+    },
+    {
+      "id": "stable_layer_names",
+      "order": 5,
+      "script": "zephyr/patch_dongle_layer_order.py",
+      "targets": [
+        "layer_status.c"
+      ],
+      "args": [
+        "zmk-dongle-display/boards/shields/dongle_display/widgets/layer_status.c"
+      ],
+      "depends_on": [],
+      "purpose": "Convert the active layer index to its stable ID before requesting its name after Studio reordering.",
+      "guards": "Unique old/new lookup expression and the reviewed fixture bytes.",
+      "remove_when": "The selected display/core combination already uses the correct stable-ID lookup; verify reordered layers before dropping this patch."
+    },
+    {
+      "id": "rpc_warnings",
+      "order": 6,
+      "script": "zephyr/patch_rpc_warnings.py",
+      "targets": [
+        "event_manager.h",
+        "studio_custom.h",
+        "settings_rpc_handler.c"
+      ],
+      "args": [
+        "zmk/app"
+      ],
+      "depends_on": [],
+      "purpose": "Provide the relay declaration and correct custom RPC sequence/return types in the selected dependencies.",
+      "guards": "Exact replacement contexts, idempotence and complete reviewed fixtures.",
+      "remove_when": "The selected core/settings RPC sources contain equivalent declarations and types and compile without these warnings; review each target independently."
+    },
+    {
+      "id": "half_identity_status",
+      "order": 7,
+      "script": "zephyr/patch_half_status.py",
+      "targets": [
+        "central.c",
+        "battery_status.c"
+      ],
+      "args": [
+        "zmk/app/src/split/bluetooth/central.c",
+        "zmk-dongle-display/boards/shields/dongle_display/widgets/battery_status.c"
+      ],
+      "depends_on": [
+        "split_scan_recovery"
+      ],
+      "purpose": "Connect local half identity and valid battery state to BLE events and install the D/L/R status widget.",
+      "guards": "Unique central hook contexts/marker contents; full original battery-widget hash; validate both targets before writing.",
+      "remove_when": "Upstream exposes equivalent identity, subscription-readiness and measured-battery hooks plus a suitable widget extension; preserve reconnect/session tests and review upstream widget changes."
+    }
+  ]
+}

@@ -2,25 +2,120 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
-    - name: gpeye
-      url-base: https://github.com/GPeye
-    - name: tokyo2006
-      url-base: https://github.com/tokyo2006
+    - name: cormoran
+      url-base: https://github.com/cormoran
     - name: englmaxi
       url-base: https://github.com/englmaxi
+
   projects:
-    - name: mario-peripheral-animation
-      remote: gpeye
-      revision: main 
+    # Zephyr 4.1-based Cormoran branch keeps the custom Studio RPC API
+    # required by the existing DYA modules.
     - name: zmk
-      remote: zmkfirmware
-      revision: v0.3.0
-      import: app/west.yml
-    - name: prospector-zmk-module                 # <--- and these
-      remote: tokyo2006                          # <---
-      revision: micro_spi2  
+      remote: cormoran
+      revision: e5c9b6915b56801193e359dd9bad4a167ce0d1b8
+      import:
+        file: app/west.yml
+
+    # Sofle uses the original nice!nano v2 board and native ZMK RGB/ nice!view.
+    # Unused Cornix board and indicator modules are not imported.
+    # The old optional Mario nice_view_custom shield and Prospector adapter are not
+    # selected by this matrix; stock nice_view remains unchanged.
     - name: zmk-dongle-display
       remote: englmaxi
-      revision: v0.3
+      revision: 2bb333f87136d33e94a49d86236ed9ec254a8060
+      clone-depth: 1
+
+    # Live key/layer event stream for DYA Studio's Keymap Stream toggle.
+    # Pinned for reproducible builds; only enabled on the USB dongle (Central).
+    - name: zmk-feature-input-stream
+      remote: cormoran
+      revision: aeb015908a42a7615ccdccc7feb3a10d23132a71
+      clone-depth: 1
+
+    # Runtime macro/Combo APIs matching DYA Studio v2026.09.20.0.
+    # Their shared persistent store is explicit and pinned as well.
+    - name: zmk-feature-custom-settings
+      remote: cormoran
+      revision: c6a7fef3a3be3d3ace5de9a4b0628c6418cd1f3f
+      clone-depth: 1
+
+    - name: zmk-feature-runtime-macro
+      remote: cormoran
+      revision: 38530962eb7061b60efcb98e84585cfb1f0cb6de
+      clone-depth: 1
+
+    - name: zmk-feature-runtime-combo
+      remote: cormoran
+      revision: d9490e7b5d41c516221d131241009e81740efcee
+      clone-depth: 1
+
+    # DYA Studio extensions and runtime behaviors retained from the Sofle setup.
+    - name: zmk-module-ble-management
+      remote: cormoran
+      revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4
+      clone-depth: 1
+
+    - name: zmk-module-battery-history
+      remote: cormoran
+      revision: 307755dd2ad4d320e14de162e8e5ef018f29d929
+      clone-depth: 1
+
+    - name: zmk-module-settings-rpc
+      remote: cormoran
+      revision: 78f86df9e6c5edaf57bef3ccbd7f360cfdf49291
+      clone-depth: 1
+
+    - name: zmk-module-runtime-input-processor
+      remote: cormoran
+      revision: 43618985f8c9d5457cc333b7ca0733f2d361911e
+      clone-depth: 1
+
+    - name: zmk-behavior-runtime-sensor-rotate
+      remote: cormoran
+      revision: 8b1125ed676c1f5e14145d217984f33d0ebdcef4
+      clone-depth: 1
+
+    # Pin the exact imported Zephyr used by the reviewed build. Keep its import
+    # blocklist and the core's LVGL/HAL/Studio overrides unchanged.
+    - name: zephyr
+      remote: zmkfirmware
+      revision: 10ba6d0cb38bc3d258775d27982f707599320085
+      clone-depth: 1
+      import:
+        name-blocklist:
+          - ci-tools
+          - hal_altera
+          - hal_cypress
+          - hal_infineon
+          - hal_microchip
+          - hal_nxp
+          - hal_openisa
+          - hal_xtensa
+          - hal_st
+          - hal_ti
+          - loramac-node
+          - mcuboot
+          - mcumgr
+          - net-tools
+          - openthread
+          - edtt
+          - trusted-firmware-m
+    - name: hal_stm32
+      revision: 4fcc3a3f32abe1c4cb76d9d1cef967728dd03908
+      path: modules/hal/stm32
+      remote: zmkfirmware
+      groups:
+        - hal
+    - name: lvgl
+      revision: f1db87ee98f1810328a8419572fa42a3b5f352ae
+      path: modules/lib/gui/lvgl
+      remote: zmkfirmware
+    - name: zmk-studio-messages
+      # custom-studio-protocol
+      remote: cormoran
+      revision: 89b81d2e587fce807b668dff2a6967a40beef421
+      path: modules/msgs/zmk-studio-messages
+
+  group-filter: [+optional]
   self:
     path: config

@@ -1,0 +1,84 @@
+{
+  "base": "74e33dc118f22fa9a450a08d2b99982a8677ff94",
+  "hardware": [
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle-layouts.dtsi",
+      "sha": "87636b1b47f29515a3131e2c5bafda6a7f51a2ae"
+    },
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle.dtsi",
+      "sha": "dbe3f45b0427d3a4782cfa04288d092d3343a40e"
+    },
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle.keymap",
+      "sha": "9e4f7621e40f28cc1b839db4b6ffae63144e5c7d"
+    },
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle_central_dongle.overlay",
+      "sha": "9e8180978a7a6a9de30371c887f898e31059be77"
+    },
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle_peripheral_left.overlay",
+      "sha": "d45d6dc8681744a73029a1ab93d9ee495e200314"
+    },
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle_peripheral_right.overlay",
+      "sha": "488604c84445f766d722f9d1abf23a1c5a0a88d8"
+    },
+    {
+      "path": "boards/shields/eyeslash_solfe/eyeslash_sofle-layouts.dtsi",
+      "sha": "3852ad6051dfb76e77ef540c5ab3d97051061965"
+    },
+    {
+      "path": "boards/shields/eyeslash_solfe/eyeslash_sofle.dtsi",
+      "sha": "8430f77590bb27ffe1883669143fc816b6d8b253"
+    },
+    {
+      "path": "boards/shields/eyeslash_solfe/eyeslash_sofle.keymap",
+      "sha": "9e4f7621e40f28cc1b839db4b6ffae63144e5c7d"
+    },
+    {
+      "path": "boards/shields/eyeslash_solfe/eyeslash_sofle_central_dongle.overlay",
+      "sha": "cf6a190f3ad1a75b647257f41fd7c8efea32dec9"
+    },
+    {
+      "path": "boards/shields/eyeslash_solfe/eyeslash_sofle_peripheral_left.overlay",
+      "sha": "f68678ab82d578d5bd13b67c314b994c621fd6b5"
+    },
+    {
+      "path": "boards/shields/eyeslash_solfe/eyeslash_sofle_peripheral_right.overlay",
+      "sha": "9dc93a3c63bcb27afc34b4b68359901e2db5ab65"
+    },
+    {
+      "path": "config/eyelash_sofle.json",
+      "sha": "db61d038ac15b6ee2c702a6809a2a81d3e25dbb5"
+    }
+  ],
+  "keymap_bindings": [
+    "bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;",
+    "bindings = <&macro_press>, <&kp LEFT_SHIFT>, <&macro_press>, <&mkp MB3>, <&macro_pause_for_release>, <&macro_release>, <&mkp MB3 &kp LEFT_SHIFT>;",
+    "bindings = < &kp ESC &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &kp UP_ARROW &kp N6 &kp N7 &kp N8 &kp N9 &kp N0 &kp BACKSPACE &kp TAB &kp Q &kp W &kp E &kp R &kp T &kp DOWN_ARROW &kp Y &kp U &kp I &kp O &kp P &kp BSLH &kp CAPS &kp A &kp S &kp D &kp F &kp G &kp LEFT_ARROW &kp H &kp J &kp K &kp L &kp SEMI &kp APOS &kp LSHFT &kp Z &kp X &kp C &kp V &kp B &kp RIGHT_ARROW &kp N &kp M &kp COMMA &kp DOT &kp FSLH &kp ENTER &kp C_MUTE &kp LCTRL &kp LALT &kp LEFT_GUI &kp SPACE &mo 1 &kp ENTER &mo 2 &kp ENTER &kp RSHIFT &kp RCTRL &kp DELETE >;",
+    "sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;",
+    "bindings = < &kp GRAVE &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &msc SCRL_UP &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &trans &trans &kp GRAVE &mkp LCLK &mkp MCLK &mkp RCLK &mkp MB4 &msc SCRL_DOWN &kp PG_UP &kp PG_DN &kp HOME &kp END &kp MINUS &kp EQUAL &trans &kp TILDE &trans &kp F11 &kp F12 &mkp MB5 &msc SCRL_LEFT &kp LEFT &kp DOWN &kp UP &kp RIGHT &kp LEFT_BRACKET &kp RIGHT_BRACKET &trans &rgb_ug RGB_OFF &rgb_ug RGB_ON &rgb_ug RGB_EFF &rgb_ug RGB_EFR &rgb_ug RGB_SPI &msc SCRL_RIGHT &rgb_ug RGB_BRI &rgb_ug RGB_BRD &kp INSERT &kp F11 &kp F12 &trans &kp C_PLAY_PAUSE &trans &trans &trans &trans &trans &mkp LCLK &trans &trans &trans &trans &trans >;",
+    "sensor-bindings = <&inc_dec_kp SPACE BACKSPACE>;",
+    "bindings = < &kp TILDE &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4 &mmv MOVE_UP &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &trans &trans &bt BT_CLR &bt BT_CLR_ALL &trans &trans &trans &mmv MOVE_DOWN &trans &trans &kp C_PREV &kp C_NEXT &kp UNDER &kp PLUS &trans &out OUT_USB &out OUT_BLE &trans &trans &trans &mmv MOVE_LEFT &trans &trans &trans &trans &kp LBRC &kp RBRC &trans &sys_reset &trans &bootloader &trans &trans &mmv MOVE_RIGHT &trans &trans &sys_reset &soft_off &bootloader &trans &kp K_SCREENSAVER &trans &trans &trans &trans &trans &mkp LCLK &trans &trans &trans &trans &trans >;",
+    "sensor-bindings = <&inc_dec_kp C_BRI_INC C_BRI_DEC>;",
+    "bindings = < &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans >;"
+  ],
+  "layer_names": [
+    "SHIFT_MB3",
+    "LAY0",
+    "LAY1",
+    "LAY2",
+    "LAY3"
+  ],
+  "conditional_layers": "if-layers = <1 2>; then-layer = <3>;",
+  "approved_compatibility_replacements": [
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle.dtsi",
+      "old": "    ext-power {\n        compatible = \"zmk,ext-power-generic\";\n        label = \"EXT_POWER\";\n        control-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;\n        init-delay-ms = <50>;\n    };\n",
+      "new": "    // Use the board's single EXT_POWER node: P0.13 active-high, 50 ms.\n    // Do not duplicate it as ext-power (Zephyr normalizes both node names).\n",
+      "reason": "Remove duplicate software node; pinned nice!nano v2 board owns the same P0.13 active-high GPIO, 50 ms and EXT_POWER settings name."
+    }
+  ]
+}
