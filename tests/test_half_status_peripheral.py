@@ -38,7 +38,7 @@ struct k_work { void (*handler)(struct k_work *); bool queued; };
 struct k_work_q { int unused; };
 struct k_spinlock { bool locked; };
 typedef int k_spinlock_key_t;
-#define K_WORK_DEFINE(name, callback) static struct k_work name = {.handler = callback}
+#define K_WORK_DEFINE(name, callback) struct k_work name = {.handler = callback}
 static struct k_work_q lowprio;
 static struct k_work *work_queue[16];
 static unsigned work_count;

@@ -29,7 +29,7 @@ int main(void) {
     /* A measured battery report must match the current connection/session cookie. */
     uint32_t valid_cookie = model.cookie;
     assert(!cornix_half_model_battery_session(&model, 0, valid_cookie + 1, 90));
-    assert(cornix_half_model_battery_session(&model, 0, valid_cookie, 0));
+    assert(!cornix_half_model_battery_session(&model, 0, valid_cookie, 0));
 
     /* Actual BAS zero remains a measured, low battery, never OFF. */
     assert(cornix_half_model_battery(&model, 0, 0));

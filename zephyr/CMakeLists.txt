@@ -72,8 +72,8 @@ if(CONFIG_ZMK_STUDIO AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
   endif()
 endif()
 
-# Explicit half identity uses the existing relay transport. Only the Central
-# collects measured BAS values and owns the OLED widget.
+# Explicit half identity and measured battery status use the authenticated relay.
+# The Central owns the D/L/R OLED widget; peripherals report only successful samples.
 if(CONFIG_CORNIX_HALF_STATUS)
   zephyr_include_directories(${CMAKE_CURRENT_LIST_DIR}/include)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
