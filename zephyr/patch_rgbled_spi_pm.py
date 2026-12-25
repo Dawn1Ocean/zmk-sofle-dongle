@@ -8,6 +8,7 @@ of its percentage. Keep these hooks local and reject upstream source drift.
 
 from hashlib import sha256
 from pathlib import Path
+import importlib.util
 import sys
 
 
@@ -514,10 +515,24 @@ def patch_widget(source):
                             "Cornix LED battery listener")
 
 
+def _unpatch_battery_initial_sample(source):
+    patch_path = Path(__file__).with_name("patch_battery_initial_sample.py")
+    spec = importlib.util.spec_from_file_location("cornix_battery_initial_sample_patch", patch_path)
+    if spec is None or spec.loader is None:
+        raise ValueError("Unable to load the battery initial-sample patch for reverse validation")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.unpatch_battery(source)
+
+
 def patch_core_battery(source):
     if CORE_BATTERY_MARKER in source:
-        original = _replace_checked(source, [(new, old) for old, new in reversed(CORE_CHANGES)],
-                                    "Cornix LED battery core hook")
+        source_without_initial_sample = _unpatch_battery_initial_sample(source)
+        original = _replace_checked(
+            source_without_initial_sample,
+            [(new, old) for old, new in reversed(CORE_CHANGES)],
+            "Cornix LED battery core hook",
+        )
         if sha256(original.encode()).hexdigest() != CORE_BATTERY_SHA256:
             raise ValueError("Cornix battery core changed outside LED hook; review pinned source")
         return source
