@@ -385,6 +385,30 @@ int main(void) {
     assert(!model.sources[0].battery_known);
     puts("PASS measured battery relay, 100%, true zero, invalid level and stale session");
 
+    /* Disconnecting one peer must not invalidate the still-connected peer's cookie. */
+    reset_case(); connect_half(0, 0); drain_work();
+    identify(0, model.cookie, CORNIX_HALF_LEFT); drain_work();
+    connect_half(1, 0); drain_work();
+    uint32_t shared_cookie = model.cookie;
+    identify(0, shared_cookie, CORNIX_HALF_LEFT);
+    identify(1, shared_cookie, CORNIX_HALF_RIGHT); drain_work();
+    report_battery(0, shared_cookie, 60); drain_work();
+    disconnect_half(1); drain_work();
+    assert(model.cookie == shared_cookie);
+    report_battery(0, shared_cookie, 59); drain_work();
+    assert(model.sources[0].battery_known && model.sources[0].battery == 59);
+    /* A new link advances the generation; old reports are rejected until re-query. */
+    connect_half(1, 0); drain_work();
+    uint32_t new_cookie = model.cookie;
+    assert(new_cookie != shared_cookie);
+    report_battery(0, shared_cookie, 10); drain_work();
+    assert(model.sources[0].battery == 59);
+    identify(0, new_cookie, CORNIX_HALF_LEFT);
+    identify(1, new_cookie, CORNIX_HALF_RIGHT); drain_work();
+    report_battery(0, new_cookie, 58); drain_work();
+    assert(model.sources[0].battery == 58);
+    puts("PASS surviving peer cookie remains valid across other-side disconnect");
+
     puts("SUMMARY identity recovery and battery lifecycle passed");
     return 0;
 }
