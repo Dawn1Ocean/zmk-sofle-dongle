@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "name": "display_main.c",
+      "project": "zmk",
+      "repository": "cormoran/zmk",
+      "revision": "e5c9b6915b56801193e359dd9bad4a167ce0d1b8",
+      "path": "app/src/display/main.c",
+      "blob_sha": "a86bfad51ca3ca05afa2b30cd417e4a67075b8cd",
+      "size": 4991
+    },
+    {
+      "name": "central.c",
+      "project": "zmk",
+      "repository": "cormoran/zmk",
+      "revision": "e5c9b6915b56801193e359dd9bad4a167ce0d1b8",
+      "path": "app/src/split/bluetooth/central.c",
+      "blob_sha": "cdaf41d0cf7d2744e7b2d316a14b92a02cfc4019",
+      "size": 58457
+    },
+    {
+      "name": "custom_status_screen.c",
+      "project": "zmk-dongle-display",
+      "repository": "englmaxi/zmk-dongle-display",
+      "revision": "2bb333f87136d33e94a49d86236ed9ec254a8060",
+      "path": "boards/shields/dongle_display/custom_status_screen.c",
+      "blob_sha": "147f8d24b604621426a7243183e284ee1dcab1eb",
+      "size": 3552
+    },
+    {
+      "name": "layer_status.c",
+      "project": "zmk-dongle-display",
+      "repository": "englmaxi/zmk-dongle-display",
+      "revision": "2bb333f87136d33e94a49d86236ed9ec254a8060",
+      "path": "boards/shields/dongle_display/widgets/layer_status.c",
+      "blob_sha": "6b1ec4f925b32953d7ab61f3951a43202f565ee3",
+      "size": 2553
+    },
+    {
+      "name": "battery_status.c",
+      "project": "zmk-dongle-display",
+      "repository": "englmaxi/zmk-dongle-display",
+      "revision": "2bb333f87136d33e94a49d86236ed9ec254a8060",
+      "path": "boards/shields/dongle_display/widgets/battery_status.c",
+      "blob_sha": "541e3a4a22060e54b0d3e5fc98830d98fddd547e",
+      "size": 6591
+    },
+    {
+      "name": "event_manager.h",
+      "project": "zmk",
+      "repository": "cormoran/zmk",
+      "revision": "e5c9b6915b56801193e359dd9bad4a167ce0d1b8",
+      "path": "app/include/zmk/event_manager.h",
+      "blob_sha": "f728555c4fd40fe681fe61179cbaf87591a8baf7",
+      "size": 25773
+    },
+    {
+      "name": "studio_custom.h",
+      "project": "zmk",
+      "repository": "cormoran/zmk",
+      "revision": "e5c9b6915b56801193e359dd9bad4a167ce0d1b8",
+      "path": "app/include/zmk/studio/custom.h",
+      "blob_sha": "f9033a4127980f3f09dd683fcd490d28ca161c31",
+      "size": 8417
+    },
+    {
+      "name": "settings_rpc_handler.c",
+      "project": "zmk-module-settings-rpc",
+      "repository": "cormoran/zmk-module-settings-rpc",
+      "revision": "78f86df9e6c5edaf57bef3ccbd7f360cfdf49291",
+      "path": "src/studio/settings_rpc_handler.c",
+      "blob_sha": "67cc0d61d159dd110d20c383d2ef53706515c0ac",
+      "size": 12324
+    },
+    {
+      "name": "rgb_underglow.c",
+      "project": "zmk",
+      "repository": "cormoran/zmk",
+      "revision": "e5c9b6915b56801193e359dd9bad4a167ce0d1b8",
+      "path": "app/src/rgb_underglow.c",
+      "blob_sha": "3453fb44e0d81c485a915fb3dbce108c874ce997",
+      "size": 13479
+    }
+  ]
+}
