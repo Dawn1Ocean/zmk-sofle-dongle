@@ -2,6 +2,8 @@ name: Draw Keymap
 on:
   workflow_dispatch:
   push:
+    branches:
+      - cornix-v3.0.0-dongle
     paths:
       - "config/**"
       - .github/workflows/draw.yml
@@ -9,10 +11,12 @@ on:
 
 jobs:
   draw:
-    uses: caksoylar/keymap-drawer/.github/workflows/draw-zmk.yml@main
+    uses: caksoylar/keymap-drawer/.github/workflows/draw-zmk.yml@467abe2a2fee3a1ec1658d8c3fe33d1cc562b53c
     permissions:
       contents: write
     with:
       commit_message: "[Draw] ${{ github.event.head_commit.message }}"
       destination: "commit"
       fail_on_error: ${{ fromJSON(true) }}
+      # Keep drawing output reproducible; glyph assets are pinned separately above.
+      install_version: "0.23.0"
