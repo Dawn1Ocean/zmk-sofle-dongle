@@ -29,6 +29,8 @@ FIXTURE_TESTS = {
     "test_oled_shift.py": ("--screen-source", "custom_status_screen.c"),
     "test_sofle_rgb_pm.py": ("--rgb-source", "rgb_underglow.c"),
     "test_half_status_recovery.py": ("--central-source", "central.c"),
+    "test_half_status_peripheral.py": (),
+    "test_battery_initial_sample.py": ("--battery-source", "battery.c"),
     "test_patch_compatibility.py": ("--fixture-dir", "."),
     "test_check_upstream.py": ("--fixture-dir", "."),
 }
@@ -42,8 +44,8 @@ def validate_lock(root, lock):
     manifest = yaml.safe_load((root / "config/west.yml").read_text())["manifest"]
     projects = {project["name"]: project for project in manifest["projects"]}
     remotes = {remote["name"]: remote["url-base"] for remote in manifest["remotes"]}
-    if lock.get("version") != 1 or len(lock.get("files", [])) != 9:
-        raise ValueError("Expected regression fixture manifest version 1 with nine sources")
+    if lock.get("version") != 1 or len(lock.get("files", [])) != 10:
+        raise ValueError("Expected regression fixture manifest version 1 with ten sources")
     names = set()
     for entry in lock["files"]:
         if Path(entry["name"]).name != entry["name"] or entry["name"] in names:
@@ -62,7 +64,7 @@ def validate_lock(root, lock):
             raise ValueError(f"Fixture repository differs from west.yml: {entry['project']}")
         if not re.fullmatch(r"[0-9a-f]{40}", entry["blob_sha"]) or entry["size"] <= 0:
             raise ValueError("Invalid fixture blob metadata")
-    if names != {"display_main.c", "rgb_underglow.c", "central.c", "custom_status_screen.c",
+    if names != {"display_main.c", "battery.c", "rgb_underglow.c", "central.c", "custom_status_screen.c",
                  "layer_status.c", "battery_status.c", "event_manager.h", "studio_custom.h",
                  "settings_rpc_handler.c"}:
         raise ValueError("Unexpected regression fixture filenames")

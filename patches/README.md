@@ -1,5 +1,5 @@
 # Sofle local patch index
-The machine-readable inventory is scripts/patch-manifest.json. All seven
+The machine-readable inventory is scripts/patch-manifest.json. All eight
 patches are checked with byte-exact upstream fixtures and applied twice in an
 isolated temporary workspace before any firmware compilation. Shared Cornix
 implementations retain internal cornix_ identifiers, but the runtime module is

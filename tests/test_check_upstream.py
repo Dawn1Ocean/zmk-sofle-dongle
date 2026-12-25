@@ -63,7 +63,7 @@ class UpstreamCheckTests(unittest.TestCase):
 
     def assert_all_patches_pass(self, report):
         self.assertEqual(report["patch_application"], "passed", report)
-        self.assertEqual(len(report["patches"]), 7)
+        self.assertEqual(len(report["patches"]), 8)
         self.assertEqual({name for item in report["patches"] for name in item["targets"]},
                          set(self.baseline))
         for item in report["patches"]:
@@ -82,7 +82,7 @@ class UpstreamCheckTests(unittest.TestCase):
         self.assertEqual(report["status"], "passed")
         self.assertEqual(report["mode"], "fixed")
         self.assertEqual(report["changed_files"], [])
-        self.assertEqual(len(report["files"]), 9)
+        self.assertEqual(len(report["files"]), 10)
         self.assert_all_patches_pass(report)
         order = [item["id"] for item in report["patches"]]
         self.assertLess(order.index("split_scan_recovery"), order.index("half_identity_status"))
@@ -101,8 +101,8 @@ class UpstreamCheckTests(unittest.TestCase):
 
         with mock.patch.object(checker.runner, "fetch_json", side_effect=fetch):
             report = checker.check()
-        self.assertEqual(len(fetched), 9)
-        self.assertEqual(len(set(fetched)), 9)
+        self.assertEqual(len(fetched), 10)
+        self.assertEqual(len(set(fetched)), 10)
         self.assertEqual(report["status"], "passed")
         self.assert_all_patches_pass(report)
 

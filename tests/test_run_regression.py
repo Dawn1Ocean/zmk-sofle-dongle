@@ -49,13 +49,13 @@ class RunnerTests(unittest.TestCase):
     def test_complete_lock_requires_all_ten_reviewed_sources(self):
         lock = json.loads((ROOT / "scripts/regression-fixtures.json").read_text())
         runner.validate_lock(ROOT, lock)
-        self.assertEqual(len(lock["files"]), 9)
-        for name in ("layer_status.c", "battery_status.c", "event_manager.h",
+        self.assertEqual(len(lock["files"]), 10)
+        for name in ("battery.c", "layer_status.c", "battery_status.c", "event_manager.h",
                      "studio_custom.h", "settings_rpc_handler.c"):
             with self.subTest(missing=name):
                 incomplete = {"version": 1, "files": [entry for entry in lock["files"]
                                                        if entry["name"] != name]}
-                with self.assertRaisesRegex(ValueError, "nine sources"):
+                with self.assertRaisesRegex(ValueError, "ten sources"):
                     runner.validate_lock(ROOT, incomplete)
 
     def test_added_fixtures_remain_pinned_to_west_repository_and_revision(self):

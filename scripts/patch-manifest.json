@@ -95,8 +95,23 @@
       "remove_when": "The selected core/settings RPC sources contain equivalent declarations and types and compile without these warnings; review each target independently."
     },
     {
-      "id": "half_identity_status",
+      "id": "battery_first_sample",
       "order": 7,
+      "script": "zephyr/patch_battery_initial_sample.py",
+      "targets": [
+        "battery.c"
+      ],
+      "args": [
+        "zmk/app/src/battery.c"
+      ],
+      "depends_on": [],
+      "purpose": "Treat the first successful battery sensor sample as valid even at 0%, notify BAS even when the true first value equals its default 100%, and relay the measured peripheral value only after a role session is known.",
+      "guards": "Exact pinned battery.c SHA256, unique contexts, first-sample marker, bounded peripheral-only half-status call, idempotence.",
+      "remove_when": "Upstream emits an explicit battery-ready state on the first successful sensor read and exposes a role/session-bound split status event; retain zero-percent and default-100 race tests."
+    },
+    {
+      "id": "half_identity_status",
+      "order": 8,
       "script": "zephyr/patch_half_status.py",
       "targets": [
         "central.c",
@@ -109,7 +124,7 @@
       "depends_on": [
         "split_scan_recovery"
       ],
-      "purpose": "Connect local half identity and valid battery state to BLE events and install the D/L/R status widget.",
+      "purpose": "Connect explicit half identity and session-bound measured battery reports to the authenticated relay and install the D/L/R status widget; BAS reads no longer determine the OLED's initial validity.",
       "guards": "Unique central hook contexts/marker contents; full original battery-widget hash; validate both targets before writing.",
       "remove_when": "Upstream exposes equivalent identity, subscription-readiness and measured-battery hooks plus a suitable widget extension; preserve reconnect/session tests and review upstream widget changes."
     }
