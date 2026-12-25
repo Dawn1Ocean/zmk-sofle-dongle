@@ -75,5 +75,47 @@ manifest:
       revision: 8b1125ed676c1f5e14145d217984f33d0ebdcef4
       clone-depth: 1
 
+    # Pin the exact imported Zephyr used by the reviewed build. Keep its import
+    # blocklist and the core's LVGL/HAL/Studio overrides unchanged.
+    - name: zephyr
+      remote: zmkfirmware
+      revision: 10ba6d0cb38bc3d258775d27982f707599320085
+      clone-depth: 1
+      import:
+        name-blocklist:
+          - ci-tools
+          - hal_altera
+          - hal_cypress
+          - hal_infineon
+          - hal_microchip
+          - hal_nxp
+          - hal_openisa
+          - hal_xtensa
+          - hal_st
+          - hal_ti
+          - loramac-node
+          - mcuboot
+          - mcumgr
+          - net-tools
+          - openthread
+          - edtt
+          - trusted-firmware-m
+    - name: hal_stm32
+      revision: 4fcc3a3f32abe1c4cb76d9d1cef967728dd03908
+      path: modules/hal/stm32
+      remote: zmkfirmware
+      groups:
+        - hal
+    - name: lvgl
+      revision: f1db87ee98f1810328a8419572fa42a3b5f352ae
+      path: modules/lib/gui/lvgl
+      remote: zmkfirmware
+    - name: zmk-studio-messages
+      # custom-studio-protocol
+      remote: cormoran
+      revision: 89b81d2e587fce807b668dff2a6967a40beef421
+      path: modules/msgs/zmk-studio-messages
+
+  group-filter: [+optional]
   self:
     path: config

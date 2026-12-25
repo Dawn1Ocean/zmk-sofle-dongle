@@ -18,6 +18,6 @@ DYA features, pairing, idle wake and reconnection. Do not assume firmware byte
 checks prove physical compatibility. Keep the old main firmware for rollback.
 The hardware/keymap baseline test is an explicit migration guard; if the user
 later intentionally changes bindings or hardware, review and update its baseline.
-Direct dependencies and the reusable build/draw workflow use reviewed commit
-pins. The ZMK west imports remain governed by the pinned upstream manifest;
-transitive movable refs and container tags require separate reproducibility review.
+Direct dependencies, the actual Zephyr commit, imported HAL/LVGL/Studio overrides, and reusable build/draw workflows use reviewed commit pins. The remaining imported module refs follow the pinned Zephyr manifest; container tags and toolchain environments still require separate reproducibility review.
+
+The baseline allows one documented software-only compatibility replacement: the redundant shield ext-power node is removed in favor of the original nice!nano v2 EXT_POWER node. Pin, polarity, initialization delay and settings name do not change. The baseline reverses this exact replacement when checking the original hardware blob.

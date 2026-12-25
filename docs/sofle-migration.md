@@ -10,3 +10,5 @@ Base: main 74e33dc118f22fa9a450a08d2b99982a8677ff94; runtime implementation reus
 - Do not merge until automated gates and all four targets pass; physical testing of three-device migration and settings compatibility remains required before recommending a flash. Back up DYA bindings and retain known-working original UF2s. Never use settings-reset as an ordinary update.
 
 This is a candidate; tests and build results must be recorded independently. No changes to the Cornix maintenance branch.
+
+Compatibility correction: the legacy Sofle shield duplicated the nice!nano board's EXT_POWER node (same P0.13, active-high, 50 ms). Zephyr 4.1 generates identical macro names for the two nodes. Remove only the duplicate; the original board node, GPIO, delay, and EXT_POWER settings name remain. The baseline test reconstructs and verifies the exact old bytes. Deep sleep timeout and debounce belong only to the two physical halves. Freeze the actual Zephyr 4.1 revision 10ba6d0cb38bc3d258775d27982f707599320085 and keep the core's imported HAL/LVGL/Studio overrides.

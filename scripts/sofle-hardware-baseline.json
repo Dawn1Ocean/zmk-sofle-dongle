@@ -72,5 +72,13 @@
     "LAY2",
     "LAY3"
   ],
-  "conditional_layers": "if-layers = <1 2>; then-layer = <3>;"
+  "conditional_layers": "if-layers = <1 2>; then-layer = <3>;",
+  "approved_compatibility_replacements": [
+    {
+      "path": "boards/shields/eyelash_sofle/eyelash_sofle.dtsi",
+      "old": "    ext-power {\n        compatible = \"zmk,ext-power-generic\";\n        label = \"EXT_POWER\";\n        control-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;\n        init-delay-ms = <50>;\n    };\n",
+      "new": "    // Use the board's single EXT_POWER node: P0.13 active-high, 50 ms.\n    // Do not duplicate it as ext-power (Zephyr normalizes both node names).\n",
+      "reason": "Remove duplicate software node; pinned nice!nano v2 board owns the same P0.13 active-high GPIO, 50 ms and EXT_POWER settings name."
+    }
+  ]
 }

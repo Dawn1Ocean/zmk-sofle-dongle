@@ -14,6 +14,11 @@ class SofleBaseline(unittest.TestCase):
         for record in BASE["hardware"]:
             with self.subTest(path=record["path"]):
                 raw = (ROOT / record["path"]).read_bytes()
+                for change in BASE.get("approved_compatibility_replacements", []):
+                    if change["path"] == record["path"]:
+                        self.assertEqual(raw.count(change["new"].encode()), 1)
+                        self.assertNotIn(change["old"].encode(), raw)
+                        raw = raw.replace(change["new"].encode(), change["old"].encode(), 1)
                 self.assertEqual(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(), record["sha"])
 
     def test_original_key_bindings_and_layer_rule(self):
@@ -27,6 +32,8 @@ class SofleBaseline(unittest.TestCase):
         common = (ROOT / "config/eyelash_sofle.conf").read_text()
         self.assertNotRegex(common, r"(?m)^CONFIG_ZMK_SLEEP=")
         self.assertNotRegex(common, r"(?m)^CONFIG_EC11=")
+        self.assertNotRegex(common, r"(?m)^CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=")
+        self.assertNotRegex(common, r"(?m)^CONFIG_ZMK_KSCAN_DEBOUNCE_")
         shields = ROOT / "boards/shields/eyelash_sofle"
         for side in ("central_dongle", "peripheral_left", "peripheral_right"):
             conf = (shields / ("eyelash_sofle_" + side + ".conf")).read_text()
@@ -36,6 +43,9 @@ class SofleBaseline(unittest.TestCase):
             self.assertIn("CONFIG_ZMK_BACKLIGHT_AUTO_OFF_IDLE=y", conf)
             if side != "central_dongle":
                 self.assertIn("CONFIG_ZMK_USB=n", conf)
+                self.assertIn("CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=7200000", conf)
+                self.assertIn("CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=3", conf)
+                self.assertIn("CONFIG_ZMK_KSCAN_DEBOUNCE_RELEASE_MS=5", conf)
 
     def test_matrix_no_nosd_or_cornix(self):
         matrix = yaml.safe_load((ROOT / "build.yaml").read_text())["include"]
