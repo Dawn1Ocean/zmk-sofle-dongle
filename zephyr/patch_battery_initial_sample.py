@@ -57,16 +57,28 @@ REQUIRED = (
     "if (first_update || bt_bas_get_battery_level() != last_state_of_charge)",
 )
 
+def unpatch_battery(source: str) -> str:
+    """Remove only this script's exact patch, for composition with the RGB patch."""
+    if MARKER not in source:
+        return source
+    for old, new in reversed(CHANGES):
+        if source.count(new) != 1:
+            raise ValueError("Cannot reverse the first-sample patch: context changed")
+        source = source.replace(new, old, 1)
+    if sha256(source.encode()).hexdigest() != UPSTREAM_SHA256:
+        raise ValueError("Reversing the first-sample patch did not restore pinned battery.c")
+    return source
+
 def patch_battery(source: str) -> str:
     if MARKER in source:
         if all(token in source for token in REQUIRED):
             return source
         raise ValueError("Battery initial-sample marker exists but its hook is incomplete")
-    if RGB_MARKER in source:
-        if all(token in source for token in REQUIRED):
-            return source
-        raise ValueError("RGB battery hook exists but the first-sample validity hook is incomplete")
-    if sha256(source.encode()).hexdigest() != UPSTREAM_SHA256:
+    rgb_patched = RGB_MARKER in source
+    if rgb_patched:
+        if "cornix_rgbled_battery_sample" not in source:
+            raise ValueError("RGB battery marker exists without its validated sample hook")
+    elif sha256(source.encode()).hexdigest() != UPSTREAM_SHA256:
         raise ValueError("ZMK battery.c differs from its pinned source; review before patching")
     for old, new in CHANGES:
         if source.count(old) != 1:
