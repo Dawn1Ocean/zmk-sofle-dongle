@@ -112,18 +112,18 @@ int main(void) {
     assert(sent[0].type == ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_RELAY_EVENT);
     assert(sent[0].data.relay_event.header.event_data_size == CORNIX_ROLE_REPLY_SIZE);
     assert(sys_get_le32(&sent[0].data.relay_event.event_data[2]) == 0x11223344);
-    assert(strcmp(sent[1].relay_event.event_type, CORNIX_BATTERY_REPORT_NAME) == 0);
-    assert(sent[1].relay_event.header.event_data_size == CORNIX_BATTERY_REPORT_SIZE);
-    assert(sys_get_le32(&sent[1].relay_event.event_data[1]) == 0x11223344);
-    assert(sent[1].relay_event.event_data[5] == 82);
+    assert(strcmp(sent[1].data.relay_event.event_type, CORNIX_BATTERY_REPORT_NAME) == 0);
+    assert(sent[1].data.relay_event.header.event_data_size == CORNIX_BATTERY_REPORT_SIZE);
+    assert(sys_get_le32(&sent[1].data.relay_event.event_data[1]) == 0x11223344);
+    assert(sent[1].data.relay_event.event_data[5] == 82);
 
     query(0x55667788); drain_work();
     assert(sent_count == 4);
-    assert(sys_get_le32(&sent[3].relay_event.event_data[1]) == 0x55667788);
-    assert(sent[3].relay_event.event_data[5] == 82);
+    assert(sys_get_le32(&sent[3].data.relay_event.event_data[1]) == 0x55667788);
+    assert(sent[3].data.relay_event.event_data[5] == 82);
 
     cornix_half_status_local_battery_sample(0); drain_work();
-    assert(sent_count == 5 && sent[4].relay_event.event_data[5] == 0);
+    assert(sent_count == 5 && sent[4].data.relay_event.event_data[5] == 0);
     cornix_half_status_local_battery_sample(0); drain_work();
     assert(sent_count == 5); /* Unchanged periodic samples do not add radio traffic. */
     cornix_half_status_local_battery_sample(101); drain_work();
